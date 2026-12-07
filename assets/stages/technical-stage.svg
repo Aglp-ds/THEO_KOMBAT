@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <!-- Recurso técnico original y temporal. No es arte definitivo. -->
+  <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#122039"/><stop offset="1" stop-color="#29394c"/></linearGradient><pattern id="grid" width="80" height="80" patternUnits="userSpaceOnUse"><path d="M80 0H0V80" fill="none" stroke="#617086" stroke-opacity=".18"/></pattern></defs>
+  <path fill="url(#sky)" d="M0 0h1280v720H0z"/><path fill="url(#grid)" d="M0 0h1280v720H0z"/>
+  <path fill="#172333" d="M0 580h1280v140H0z"/><path stroke="#65dacb" stroke-width="3" d="M48 580h1184"/>
+  <path stroke="#edac62" stroke-width="3" stroke-dasharray="10 10" d="M48 160v450m1184-450v450"/>
+</svg>

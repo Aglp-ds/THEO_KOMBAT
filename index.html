@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>THEO KOMBAT · Demo local</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <main>
+    <section class="menu-screen home-screen" data-screen="home" aria-label="Menú de inicio">
+      <p class="eyebrow">DOS LUCHADORES. UN ENFRENTAMIENTO.</p>
+      <h1 tabindex="-1">THEO <span>KOMBAT</span></h1>
+      <p class="menu-subtitle">Elige tu lado. Entra a la arena.</p>
+      <button id="play" class="primary-action">Jugar <span aria-hidden="true">→</span></button>
+      <small>Juego local · Controles de teclado</small>
+    </section>
+    <section class="menu-screen" data-screen="modes" hidden aria-label="Modo de juego">
+      <p class="eyebrow">THEO KOMBAT</p><h1 tabindex="-1">¿Cómo quieres jugar?</h1>
+      <div class="mode-options"><button id="solo" class="mode-card"><strong>Jugar solo</strong><span>Contra la computadora</span></button><button id="two-players" class="mode-card"><strong>Dos jugadores</strong><span>Un teclado · Cara a cara</span></button></div>
+      <button class="secondary-action" data-back="home">Volver al inicio</button>
+    </section>
+    <section class="menu-screen selection-screen" data-screen="selection" hidden aria-label="Selección de personajes">
+      <p id="selection-mode" class="eyebrow">DOS JUGADORES</p><h1 tabindex="-1">Elige tu luchador</h1>
+      <p id="selection-status" role="status" aria-live="polite">Preparando selección…</p>
+      <p id="selection-summary">P1: Sin elegir · P2: Sin elegir</p>
+      <div class="character-options">
+        <button class="character-card" data-character="kevin" aria-label="Elegir a Kevin" disabled><canvas width="260" height="300" aria-hidden="true"></canvas><strong>Kevin</strong><span>Bebote · Resistencia y golpes pesados</span><small class="choice-status">Disponible</small></button>
+        <button class="character-card" data-character="felipe" aria-label="Elegir a Felipe" disabled><canvas width="260" height="300" aria-hidden="true"></canvas><strong>Felipe</strong><span>Coronel Quaker · Velocidad y movilidad</span><small class="choice-status">Disponible</small></button>
+      </div>
+      <p id="selection-note" class="note">El orden de elección se sortea en cada selección. Cada personaje puede elegirse una vez. P1 usa A/D y P2 las flechas, independientemente del personaje.</p>
+      <button class="secondary-action" data-back="modes">Volver a modos</button>
+    </section>
+    <section data-screen="match" hidden aria-label="Partida">
+    <div class="fight-view">
+    <section class="hud" aria-label="Estado de la partida">
+      <div class="player-hud"><h2><span id="player-name-1">P1 · Kevin</span><small id="player-nickname-1">Bebote</small></h2><label for="health-1">Vida <span id="health-text-1">1500 / 1500</span></label><progress id="health-1" max="1500" value="1500"></progress><label for="energy-1">Energía <span id="energy-text-1">0 / 200</span></label><progress id="energy-1" max="200" value="0"></progress><span id="super-1">CARGANDO SUPER</span></div>
+      <div class="round-info"><button id="fullscreen" aria-label="Pantalla completa" aria-pressed="false" title="Pantalla completa">⛶</button><output id="timer" aria-label="Tiempo restante">99</output></div>
+      <div class="player-hud p2-hud"><h2><span id="player-name-2">P2 · Felipe</span><small id="player-nickname-2">Coronel Quaker</small></h2><label for="health-2">Vida <span id="health-text-2">1000 / 1000</span></label><progress id="health-2" max="1000" value="1000"></progress><label for="energy-2">Energía <span id="energy-text-2">0 / 200</span></label><progress id="energy-2" max="200" value="0"></progress><span id="super-2">CARGANDO SUPER</span></div>
+    </section>
+    <section class="arena" aria-label="Escenario de la partida">
+      <canvas id="arena" width="1280" height="720" aria-label="Arena de combate">Tu navegador debe soportar Canvas 2D.</canvas>
+    </section>
+    </div>
+    <div class="match-actions"><p id="match-message" role="status" aria-live="polite">Cargando partida…</p><button id="start" disabled>Iniciar partida</button><button id="resume" hidden>Reanudar partida</button><button id="restart" hidden>Revancha</button>
+    <button class="secondary-action" data-back="modes">Cambiar personajes / volver</button>
+    <span id="fullscreen-status" role="status"></span>
+    </div>
+    <div class="preferences"><label><input id="sound-enabled" type="checkbox" checked> Sonido</label><label><input id="reduced-motion" type="checkbox"> Reducir movimiento</label><small id="audio-status">Efectos arcade originales · se activan al iniciar</small></div>
+    <details class="debug"><summary>Diagnóstico técnico</summary><div class="status"><output id="diagnostics">Cargando recursos…</output></div>
+    <label><input id="debug-boxes" type="checkbox"> Ver colisiones: ataque rojo · recepción verde · separación amarilla</label>
+    <section class="controls"><article><h2>P1 · Entrada</h2><p>A / D · W · F · G · S · R · T</p><output id="p1">Sin entradas</output></article><article><h2>P2 · Entrada</h2><p>← / → · ↑ · J · K · ↓ · U · I</p><output id="p2">Sin entradas</output></article></section>
+    </details>
+    <p id="match-help" class="note">P1: A/D caminar · W salto · F puño · G patada · S bloqueo · R especial · T super. P2: ←/→ caminar · ↑ salto · J puño · K patada · ↓ bloqueo · U especial · I super. Especiales gratuitos; supers a los 200 de energía (40 s de combate activo desde cero). Al perder foco se pausa. Al agotarse el tiempo gana el mayor porcentaje de vida; igualdad o KO simultáneo: empate. Reglas provisionales del GDD.</p>
+    </section>
+    <noscript>Activa JavaScript para ejecutar la base técnica.</noscript>
+  </main>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

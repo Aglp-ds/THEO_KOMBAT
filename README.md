@@ -1,1 +1,131 @@
-# THEO_KOMBAT
+# THEO KOMBAT
+
+v0.1.0 — Primera demo jugable local, en HTML, CSS, JavaScript con módulos ES y Canvas 2D.
+Kevin y Felipe pueden caminar, saltar, atacar, bloquear y usar especiales y supers.
+v0.0.1–v0.0.5 cerradas por el usuario. Dos jugadores, HUD, temporizador, KO,
+resultado, revancha, efectos visuales y sonido arcade original. No publicada.
+
+## Ejecutar
+
+Desde la raíz del repositorio, con Node.js 22 o posterior:
+
+```sh
+node tools/serve.mjs
+```
+
+Abrir <http://127.0.0.1:8000>. Detener con Ctrl+C. No se necesita instalar paquetes.
+Alternativa con Python 3 disponible: `python -m http.server 8000 --bind 127.0.0.1`.
+Usar HTTP, no `file://`. Node y Python son herramientas locales, no dependencias del juego.
+
+## Diagnóstico y controles
+
+Canvas lógico 1280 × 720 con presentación adaptada al ancho y alto disponibles.
+La pantalla de pelea omite el título grande: vida, energía y reloj forman un HUD
+compacto encima de la arena. La arena ocupa todo el ancho disponible y ajusta
+su altura para caber junto al HUD; sprites y textos conservan sus proporciones.
+El botón ⛶ sobre el reloj amplía la pelea a toda la ventana y solicita pantalla
+completa nativa. Si el navegador la rechaza, la vista ampliada sigue funcionando
+con sus barras visibles. Esc o el mismo botón permiten salir; volver a modos
+restaura la vista. HUD, arena y controles se distribuyen sin recortar la pelea.
+Botones y opciones quedan debajo. El diagnóstico muestra FPS de renderizado,
+pasos de simulación y carga de 27 imágenes (escenario y 26 hojas).
+Los paneles muestran estado, vida, energía, «SUPER LISTO», último daño y coordenadas.
+«Ver colisiones» muestra hitbox roja (solo activa), hurtbox verde y pushbox amarilla.
+
+| Acción | P1 | P2 |
+|---|---|---|
+| Izquierda / derecha | A / D | ← / → |
+| Salto | W | ↑ |
+| Puño / patada | F / G | J / K |
+| Bloqueo | S | ↓ |
+| Especial / super | R / T | U / I |
+
+A/D y ←/→ permiten caminar; W y ↑ saltan por pulsación. Kevin es más lento y
+salta menos alto que Felipe. Acercarse para golpear. Puño y patada por pulsación;
+bloqueo sostenido. No hay ataques aéreos ni cancelaciones durante recuperación.
+La repetición automática no genera ataques o saltos nuevos.
+El especial de Kevin es Impacto sísmico y su super Bebote imparable;
+los de Felipe son Cabeza caliente y Huracán Quaker. Las teclas corresponden al
+jugador, independientemente del personaje elegido.
+Especial sin coste; super consume 200 al activar. Carga desde cero en 40 segundos
+de simulación activa (5/s). Saltar o salir de trayectoria permite esquivar; bloquear
+reduce daño y evita empuje/expulsión/aturdimiento. No hay invulnerabilidad del super.
+Pérdida de foco o pestaña oculta: limpiar entrada y pausar; volver y pulsar
+«Reanudar partida». El reloj descarta el tiempo de pausa.
+
+«Sonido» permite silenciar los efectos sintetizados; se activan al iniciar o
+reanudar mediante un gesto. «Reducir movimiento» desactiva estelas/partículas móviles
+y muestra poses finales estáticas; respeta inicialmente la preferencia del sistema.
+Sin voces ni música: no había archivos autorizados disponibles. Diagnóstico técnico
+queda plegado, con colisiones y estados accesibles al desplegarlo.
+
+El menú inicial muestra THEO KOMBAT y «Jugar». «Jugar solo» permite elegir tu
+personaje como P1 y asigna al otro a la computadora. Usa A/D, W, F/G, S y R/T;
+el teclado de P2 no controla a la CPU. Dificultad única inicial, con decisiones
+cada 0.22–0.32 s, movimiento, bloqueo, salto y habilidades. La revancha conserva
+el modo y los personajes. [Reglas y pruebas de CPU](docs/SOLO.md).
+
+En «Dos jugadores» se sortea quién elige
+primero (P1 o P2); después el otro jugador elige al luchador restante, sin duplicados.
+Al terminar ambas elecciones empieza la cuenta 3/2/1, vida completa,
+energía cero y 99 segundos de combate. KO termina la ronda; si se acaba el tiempo,
+gana el mayor porcentaje de vida. Igualdad o KO simultáneo: empate. La simulación
+se detiene al mostrar resultado. «Revancha» restaura todos los estados y reinicia
+la cuenta sin recargar la página. Son reglas provisionales del GDD para esta versión.
+«Cambiar personajes / volver» limpia el combate y regresa a modos. Cada nueva
+selección vuelve a sortear el primer turno. [Detalle y pruebas](docs/SCREENS.md).
+
+## Pruebas
+
+```sh
+node --test tests/*.test.mjs
+```
+
+70 pruebas sin paquetes externos; también `npm test`. Resultados históricos de la demo en
+[docs/TESTS-v0.1.0.md](docs/TESTS-v0.1.0.md). Con el servidor iniciado, abrir
+<http://127.0.0.1:8000/tests/demo-browser.html> para efectos, audio y diseño real
+a 390/768/1280 px. Regresión de partida:
+<http://127.0.0.1:8000/tests/match-browser.html> para comprobar HUD, inicio, pausa,
+KO, resultado y revancha con la misma lógica y DOM de la partida.
+Pruebas anteriores de habilidades:
+<http://127.0.0.1:8000/tests/advanced-browser.html> para pruebas y capturas reproducibles
+con la simulación acelerada solo en esa página, sin alterar el juego principal.
+Balance reproducible: `node tools/balance.mjs`. Las 28 secuencias se repiten iguales
+a 30/60/144 FPS. [Mediciones](docs/BALANCE-v0.1.0.md): Kevin gana 24/28 y Felipe 4/28;
+no son jugadores humanos ni demuestran equilibrio. No se modificaron estadísticas.
+Historial de combate básico: [docs/TESTS-v0.0.3.md](docs/TESTS-v0.0.3.md). Personajes:
+[docs/TESTS-v0.0.2.md](docs/TESTS-v0.0.2.md). Historial de la base técnica:
+[docs/TESTS-v0.0.1.md](docs/TESTS-v0.0.1.md).
+
+## Archivos
+
+`js/main.js`: arranque y coordinación; `game.js`: reloj fijo; `controls.js`: entradas;
+`screens.js`: pantallas y selección por turnos;
+`assets.js`: carga y errores; `renderer.js`: dibujo; `data/settings.js`: configuración.
+`fighter.js`, `physics.js` y `animations.js`: locomoción y poses; `data/characters.js`:
+estadísticas de fichas y conversiones temporales; `data/sprites.js`: manifiestos medidos.
+`js/combat.js`: colisiones y daño; `data/combat.js`: movimientos, tiempos y geometría.
+`js/match.js`: ronda y resultado; `session.js`: entradas/reloj/ciclo de partida;
+`ui.js`: HUD y botones; `data/match.js`: reglas provisionales de la ronda.
+`effects.js` y `audio.js`: presentación independiente; `tools/balance.mjs` solo
+se ejecuta fuera del juego. Las métricas son locales, en memoria, sin telemetría.
+`assets/stages/technical-stage.svg` es un recurso técnico propio y provisional.
+El reloj limita recuperación a 0.25 s (15 pasos); no intenta recuperar pausas largas.
+La reanudación es explícita para evitar acciones involuntarias.
+
+Se revisaron GDD, AGENTS, ROADMAP, ambos README, fichas y brief de Drive.
+El [inventario de recursos](docs/RESOURCES.md) distingue lo remoto de lo local.
+Los 26 PNG aportados por el usuario permanecen intactos en `assets/stages/kevin/`
+y `assets/stages/felipe/`. Se integran las 26 hojas, incluidas victoria y derrota.
+La [auditoría de sprites](docs/SPRITES-v0.0.2.md) documenta recortes, escala, anclajes,
+tiempos y parámetros provisionales de movimiento, sin cambiar estadísticas de fichas.
+Las [decisiones de combate y auditoría adicional](docs/COMBAT-v0.0.3.md) registran
+alcances, ventanas activas, bloqueo, hitstun e interrupciones como reglas provisionales.
+El [combate avanzado](docs/ADVANCED-v0.0.4.md) documenta energía, cuatro habilidades,
+expulsión, caída/levantamiento/stun, recortes y tiempos provisionales.
+La [partida completa](docs/MATCH-v0.0.5.md) documenta flujo, reinicio, HUD y poses finales.
+La [demo local](docs/DEMO-v0.1.0.md) documenta pulido, sonido y límites;
+[ASSET-RIGHTS.md](docs/ASSET-RIGHTS.md) registra voces y permisos pendientes.
+No se cambian estadísticas ni daños de fichas. v0.1.0 lista para revisión local;
+no se publicó el juego ni se avanzó a otra versión. Publicación requiere autorización
+independiente y resolver los permisos faltantes.
