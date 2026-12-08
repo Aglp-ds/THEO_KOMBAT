@@ -75,6 +75,13 @@ Propuesta: los ataques se activan por pulsación, no por repetición automática
 
 ## 5. Sistema de combate
 
+**Ampliación posterior autorizada:** se implementan empuje por impacto y
+bloqueo, retroceso del atacante cuando el defensor llega al borde, y hitstun/
+blockstun provisionales por movimiento. Por decisión explícita del usuario,
+Impacto sísmico ahora empuja también al bloquearse (4.5% del ancho jugable),
+reemplazando la excepción anterior indicada más abajo en este documento y en
+la ficha original. Detalles y límites en [docs/PRESION-COMBATE.md](docs/PRESION-COMBATE.md).
+
 ### 5.1 Estadísticas
 
 | Estadística | Función |

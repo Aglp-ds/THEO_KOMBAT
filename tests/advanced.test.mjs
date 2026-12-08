@@ -37,13 +37,13 @@ test('especial gratuito y super consume al activar, aunque falle o sea interrump
     run(fs,150); assert.equal(f.state,'idle'); assert.ok(f.energy<200);
   }
 });
-test('Impacto sísmico: daño único 123.75, empuje; bloqueo 30.9375 sin empuje',()=>{
+test('Impacto sísmico: daño único y empuje directo o bloqueado',()=>{
   for(const guard of [false,true]) {
     const fs=pair(), origin=fs[1].x;
     start(fs,0,'special',guard);
     const contacts=run(fs,100,fs.map((_,i)=>input(guard&&i===1?{block:{held:true}}:{})));
     assert.equal(contacts.length,1); assert.equal(fs[1].health,1000-(guard?30.9375:123.75));
-    assert.equal(fs[1].x,origin+(guard?0:35)); assert.equal(fs[0].state,'idle');
+    assert.ok(Math.abs(fs[1].x-origin-(guard?.045:.06)*(M.right-M.left))<1e-8); assert.equal(fs[0].state,'idle');
   }
 });
 test('Impacto sísmico se evita con cualquier altura positiva; fallo conserva recuperación',()=>{
@@ -52,12 +52,12 @@ test('Impacto sísmico se evita con cualquier altura positiva; fallo conserva re
   const contacts=run(fs,18); assert.equal(contacts.length,0); assert.equal(fs[1].health,1000);
   assert.equal(fs[0].state,'attack-recovery'); run(fs,60); assert.equal(fs[0].state,'idle');
 });
-test('Cabeza caliente: 75 directo, 18.75 bloqueado, empuje solo directo, sin aturdimiento',()=>{
+test('Cabeza caliente: daño y empuje según resultado, sin aturdimiento extra',()=>{
   for(const guard of [false,true]) {
     const fs=pair(), x=fs[0].x; start(fs,1,'special',guard);
     const contacts=run(fs,90,fs.map((_,i)=>input(guard&&i===0?{block:{held:true}}:{})));
     assert.equal(contacts.length,1); assert.equal(fs[0].health,1500-(guard?18.75:75));
-    assert.equal(fs[0].x,x-(guard?0:35)); assert.equal(fs[0].pendingStun,false);
+    assert.ok(Math.abs(fs[0].x-x+(guard?.045:.06)*(M.right-M.left))<1e-8); assert.equal(fs[0].pendingStun,false);
   }
 });
 test('Bebote imparable: detiene contacto, caída → levantamiento → stun 1.5 s',()=>{

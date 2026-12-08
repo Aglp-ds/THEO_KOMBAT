@@ -19,6 +19,15 @@ export function hitbox(f) {
 export function overlaps(a,b) {
   return a.x < b.x+b.width && a.x+a.width > b.x && a.y < b.y+b.height && a.y+a.height > b.y;
 }
+export function applyPushback(attacker, target, facing, distance) {
+  const low=MOVEMENT.left+MOVEMENT.visualMargin, high=MOVEMENT.right-MOVEMENT.visualMargin;
+  const towardWall=facing===1 ? high-target.x : target.x-low;
+  const defenderTravel=Math.min(distance,Math.max(0,towardWall));
+  target.x+=facing*defenderTravel;
+  const remaining=distance-defenderTravel;
+  const attackerRoom=facing===1 ? attacker.x-low : high-attacker.x;
+  attacker.x-=facing*Math.min(remaining,Math.max(0,attackerRoom));
+}
 export function resolveCombat(fighters) {
   // Collect before applying: simultaneous active contacts trade, independent of array order.
   const contacts=[];
@@ -31,19 +40,22 @@ export function resolveCombat(fighters) {
       if (move.hitInterval && attacker.hitTimes.has(target) && attacker.stateTime-attacker.hitTimes.get(target)+1e-10 < move.hitInterval) continue;
       attacker.hitTargets.add(target);
       attacker.hitTimes.set(target,attacker.stateTime);
-      contacts.push({attacker,target,blocked:target.state==='block-active', move, facing:attacker.attackFacing, hitIndex:attacker.hitIndex});
+      contacts.push({attacker,target,blocked:['block-active','block-stun'].includes(target.state), move, facing:attacker.attackFacing, hitIndex:attacker.hitIndex});
     }
   }
   for (const {attacker,target,blocked,move,facing,hitIndex} of contacts) {
     const damage=damageAfterDefense(move.damage,target.data.stats.defense,blocked);
     target.health=Math.max(0,Math.min(target.data.stats.health,target.health-damage));
     target.lastHit={ damage, blocked, move:move.name, attacker:attacker.data.name };
-    if (!blocked) {
-      target.receiveHit();
+    if (blocked) target.receiveBlock(move.blockstun);
+    else {
+      target.receiveHit(move.hitstun);
       if (move.launch) target.launch(facing,move.launch*(MOVEMENT.right-MOVEMENT.left));
-      else if (move.push && (!move.hits || hitIndex===move.hits-1)) {
-        target.x+=facing*move.push; target.clampPosition();
-      }
+    }
+    if (!move.launch || blocked) {
+      const fraction=blocked?move.blockPushback:move.hitPushback;
+      if (fraction && (!move.hits || hitIndex===move.hits-1))
+        applyPushback(attacker,target,facing,fraction*(MOVEMENT.right-MOVEMENT.left));
     }
     if (move.stopOnContact && attacker.state==='attack-active') attacker.setState('attack-recovery');
   }

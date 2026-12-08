@@ -2,6 +2,8 @@
 
 v0.1.0 — Primera demo jugable local, en HTML, CSS, JavaScript con módulos ES y Canvas 2D.
 Kevin y Felipe pueden caminar, saltar, atacar, bloquear y usar especiales y supers.
+El ajuste local de presión añade empuje por impacto y bloqueo, retroceso del
+atacante ante la pared y tiempos de reacción por movimiento. [Reglas y límites](docs/PRESION-COMBATE.md).
 v0.0.1–v0.0.5 cerradas por el usuario. Dos jugadores, HUD, temporizador, KO,
 resultado, revancha, efectos visuales y sonido arcade original. No publicada.
 
@@ -81,7 +83,7 @@ selección vuelve a sortear el primer turno. [Detalle y pruebas](docs/SCREENS.md
 node --test tests/*.test.mjs
 ```
 
-70 pruebas sin paquetes externos; también `npm test`. Resultados históricos de la demo en
+Las pruebas Node no requieren paquetes externos; también `npm test`. Resultados históricos de la demo en
 [docs/TESTS-v0.1.0.md](docs/TESTS-v0.1.0.md). Con el servidor iniciado, abrir
 <http://127.0.0.1:8000/tests/demo-browser.html> para efectos, audio y diseño real
 a 390/768/1280 px. Regresión de partida:

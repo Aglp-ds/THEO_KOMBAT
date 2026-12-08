@@ -5,7 +5,8 @@ export function resolvePositions(fighters) {
   const ordered = [...fighters].sort((a,b) => a.x-b.x);
   fighters.forEach((fighter) => { fighter.x = clamp(fighter.x, low, high); });
   const [a, b] = fighters;
-  // Temporary locomotion rule: push only while vertical body intervals overlap.
+  // Walking into a grounded body stops the walker. Aerial crossing is allowed
+  // only after the vertical pushboxes no longer overlap.
   if (Math.abs(a.y - b.y) < M.pushHeight) {
     const [left, right] = ordered;
     const overlap = M.pushRadius * 2 - (right.x - left.x);
@@ -14,7 +15,15 @@ export function resolvePositions(fighters) {
       // Running into a body stops the runner instead of pushing on every tick.
       if (advancing===left) left.x-=overlap;
       else if (advancing===right) right.x+=overlap;
-      else { left.x -= overlap / 2; right.x += overlap / 2; }
+      else {
+        const leftAdvance=Math.max(0,left.x-(left.previousX??left.x));
+        const rightAdvance=Math.max(0,(right.previousX??right.x)-right.x);
+        const total=leftAdvance+rightAdvance;
+        if (total>0) {
+          left.x-=overlap*leftAdvance/total;
+          right.x+=overlap*rightAdvance/total;
+        } else { left.x-=overlap/2; right.x+=overlap/2; }
+      }
       if (left.x < low) { right.x += low-left.x; left.x = low; }
       if (right.x > high) { left.x -= right.x-high; right.x = high; }
     }

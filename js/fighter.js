@@ -17,6 +17,7 @@ export class Fighter {
   }
   update(dt, actions) {
     this.movedAttack = false;
+    this.previousX = this.x;
     this.energy = Math.min(this.data.stats.energy, this.energy + COMBAT.energyRate * dt);
     if (this.energy > this.data.stats.energy - 1e-8) this.energy = this.data.stats.energy;
     this.stateTime += dt; this.animationTime += dt;
@@ -39,6 +40,11 @@ export class Fighter {
       return;
     }
     const block = MOVES[this.data.id].block;
+    if (this.state === 'block-stun') {
+      if (this.stateTime+1e-10 >= this.blockDuration)
+        this.setState(actions.block?.held ? 'block-active' : 'idle');
+      return;
+    }
     if (this.state.startsWith('attack-')) {
       const move=MOVES[this.data.id][this.attackName];
       const phase=this.state.slice(7);
@@ -110,7 +116,12 @@ export class Fighter {
     }
     return false;
   }
-  receiveHit() {
+  receiveBlock(duration) {
+    if (this.state === 'block-stun') return; // Consecutive contacts do not extend guard lock.
+    this.blockDuration=duration;
+    this.setState('block-stun');
+  }
+  receiveHit(duration=.20) {
     // Hits damage these reactions but do not restart or accumulate their timers.
     if (['falling','rising','stunned'].includes(this.state)) return;
     // A hit never shortens the attack's remaining committed time.
@@ -120,9 +131,9 @@ export class Fighter {
       remaining=this.state==='attack-startup'?m.startup-this.stateTime+m.active+m.recovery:
         this.state==='attack-active'?m.active-this.stateTime+m.recovery:m.recovery-this.stateTime;
     }
-    this.hitDuration=Math.max(COMBAT.hitstun,remaining,this.state==='damage'?this.hitDuration-this.stateTime:0);
-    if (this.state==='damage') { this.stateTime=0; this.animationTime=0; }
-    else this.setState('damage');
+    if (this.state==='damage') return; // Damage still applies, but the timer cannot be chained forever.
+    this.hitDuration=Math.max(duration,remaining);
+    this.setState('damage');
   }
   clampPosition() {
     this.x = Math.max(MOVEMENT.left+MOVEMENT.visualMargin, Math.min(MOVEMENT.right-MOVEMENT.visualMargin,this.x));

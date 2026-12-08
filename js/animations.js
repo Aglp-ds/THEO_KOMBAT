@@ -32,7 +32,7 @@ export function animationFrame(fighter, resultTime = null) {
   }
   if (fighter.state.startsWith('block-')) {
     const clip=clips.block, block=MOVES[fighter.data.id].block;
-    const index=fighter.state==='block-startup'?block.prepareFrame:fighter.state==='block-active'?block.activeFrame:block.recoveryFrame;
+    const index=fighter.state==='block-startup'?block.prepareFrame:['block-active','block-stun'].includes(fighter.state)?block.activeFrame:block.recoveryFrame;
     return {clip,frame:clip.frames[index]};
   }
   if (fighter.state==='damage') {

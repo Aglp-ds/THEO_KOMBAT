@@ -1,5 +1,13 @@
 # THEO KOMBAT — ROADMAP
 
+## Ajuste posterior de combate
+
+La solicitud `Pendientes_sistema_de_combate.md` amplía la demo local con empuje
+universal, rebote en pared y ventanas de reacción. Los detalles provisionales y
+la excepción reemplazada de Impacto sísmico se registran en
+[docs/PRESION-COMBATE.md](docs/PRESION-COMBATE.md). No cambia la versión ni
+constituye aprobación de balance final.
+
 **Versión del documento:** 0.1 · 6 de diciembre de 2026
 
 Objetivo: entregar una primera demo web de peleas 2D entre Kevin y Felipe, con HTML, CSS, JavaScript puro y Canvas 2D. Este documento organiza el trabajo; GDD.md define el diseño y AGENTS.md las instrucciones técnicas. No modifica sus reglas ni autoriza automáticamente fases futuras.
