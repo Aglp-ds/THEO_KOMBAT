@@ -59,7 +59,10 @@ test('28 partidas guionizadas iguales a 30/60/144 FPS; estadísticas intactas',(
   assert.deepEqual(runSuite(30),reference);assert.deepEqual(runSuite(144),reference);
   assert.equal(JSON.stringify(CHARACTERS),stats);const summary=summarize(reference);
   assert.equal(summary.matches,28);assert.equal(summary.winsKevin+summary.winsFelipe+summary.draws,28);
-  assert.ok(summary.contacts>0);assert.ok(summary.supers[0]+summary.supers[1]>0);
+  assert.ok(summary.contacts>0);assert.ok(summary.specials[0]+summary.specials[1]>0);
+  for(const row of reference)for(const energy of row.energy)assert.ok(Math.abs(energy.gained-energy.spent-energy.remaining)<1e-7,'Conservación del presupuesto de energía');
+  // Supers are not guaranteed in 99 s with the new economy; dedicated tests
+  // cover activation. This suite measures their actual frequency, including zero.
 });
 test('100 revanchas no arrastran vida, efectos lógicos, métricas, resultados o entradas',()=>{
   const s=new Session(new EventTarget());

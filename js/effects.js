@@ -5,8 +5,8 @@ export class Effects {
   ingest(events) {
     for(const event of events) {
       if(event.type==='result'){this.resultTime=0;this.resultActive=true;}
-      if(event.type==='hit'||event.type==='land'||(event.type==='active'&&event.move==='special')) {
-        this.items.push({...event,age:0,life:event.type==='hit'?.32:.24});
+      if(event.type==='combo'||event.type==='hit'||event.type==='land'||(event.type==='active'&&event.move==='special')) {
+        this.items.push({...event,age:0,life:event.type==='combo'?.9:event.type==='hit'?.32:.24});
       }
     }
     this.items=this.items.slice(-24);
@@ -22,6 +22,7 @@ export class Effects {
       context.globalAlpha=1-progress;
       const x=item.x,y=item.y-(reducedMotion?0:progress*24);
       context.strokeStyle=item.blocked?'#65dacb':'#ffc47b';context.fillStyle=context.strokeStyle;context.lineWidth=3;
+      if(item.type==='combo'){context.fillText('COMBO · +10 ENERGÍA',x,y);continue;}
       if(!reducedMotion) {
         for(let i=0;i<8;i++) {
           const angle=i*Math.PI/4,radius=8+progress*34;

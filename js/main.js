@@ -11,7 +11,7 @@ import { createFullscreen } from './fullscreen.js';
 const diagnostics=document.querySelector('#diagnostics');
 const context=document.querySelector('#arena').getContext('2d');
 let spriteAspect=1;
-// The stage fills wide windows; compensate the sprites so people stay proportional.
+// The stage fills wide windows; the renderer applies one proportional combat camera.
 new ResizeObserver(([entry])=>{
   const {width,height}=entry.contentRect;
   if(width>0&&height>0)spriteAspect=(width/height)/(1280/720);
@@ -41,7 +41,7 @@ function begin(ids=session.characterIds,mode=session.mode) {
   if(!loaded) return;
   effects.reset();audio.stop();void unlockAudio();
   session.start(ids,mode);
-  matchHelp.textContent=mode==='solo'?'Tú · P1: A/D caminar · W salto · F puño · G patada · S bloqueo · R especial · T super. CPU controla al rival. Dificultad única inicial. Especial gratuito; super con 200 de energía. Al perder foco se pausa; pulsa Reanudar partida para continuar. Una ronda de 99 segundos; gana por KO o mayor porcentaje de vida.':versusHelp;
+  matchHelp.textContent=mode==='solo'?'Tú · P1: A/D caminar · W salto · F puño · G patada · S bloqueo · R especial · T super. CPU controla al rival. Dificultad única inicial. Especial cuesta 25; super con barra completa de 200. Energía: +1/s, puño +3, patada +5, golpear guardia +1, bloquear +3 y recibir daño directo +2, una vez por acción. Al perder foco se pausa; pulsa Reanudar partida para continuar. Una ronda de 99 segundos; gana por KO o mayor porcentaje de vida.':versusHelp;
   if(document.hidden||!document.hasFocus()) session.pause();
   ui.update(session.match,loaded);
 }

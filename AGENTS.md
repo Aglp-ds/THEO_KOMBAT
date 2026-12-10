@@ -72,7 +72,7 @@ Crear solo los módulos necesarios para la fase actual. Evitar archivos vacíos,
 - Guardar tiempos de diseño en segundos y convertirlos de forma consistente. No basar duración o velocidad en FPS de renderizado.
 - Distinguir teclas mantenidas de pulsaciones nuevas; no repetir ataques por repetición automática del teclado. Limpiar entradas al perder foco y pausar la simulación; al reanudar, reiniciar la referencia temporal para evitar saltos.
 - Configurar controles provisionales del GDD: P1 A/D, W, F, G, S, R, T; P2 flechas izquierda/derecha, arriba, J, K, abajo, U, I (movimiento, salto, puño, patada, bloqueo, especial, super).
-- Usar estados explícitos y transiciones controladas: reposo, caminar, salto, bloqueo (preparación, activo, recuperación), ataque (preparación, activo, recuperación), daño, caída, levantamiento, aturdimiento, victoria y derrota. Implementarlos conforme a la fase.
+- Usar estados explícitos y transiciones controladas: reposo, caminar, salto, bloqueo (preparación, activo, recuperación), ataque (preparación, activo, recuperación), daño, caída, levantamiento, aturdimiento, victoria y derrota. Combos cerrados autorizados como prototipo en Pendientes_sistema_de_combos.md: Kevin puño→patada→especial, Felipe puño→puño→patada→especial. Cancelar solo recuperación confirmada, en ventana configurada, nunca por fallo/guardia; finalizador sin nueva cancelación. Derribo protegido y oportunidad defensiva antes de otro contacto. Ver data/combos.js y docs/COMBOS.md.
 - Centralizar orientación, límites del escenario y separación física. No permitir acciones incompatibles ni introducir cancelaciones, ataques aéreos, agacharse u otras acciones no aprobadas.
 
 ## 5. Reglas de combate que se deben preservar
@@ -80,7 +80,7 @@ Crear solo los módulos necesarios para la fase actual. Evitar archivos vacíos,
 - Defensa limitada a 0–100: `dañoRecibido = dañoBase * (1 - defensa / 200)`.
 - Con bloqueo activo, multiplicar el daño restante por `0.25`. No confundir bloqueo con invulnerabilidad.
 - Usar daño base y tiempos de las fichas provisionalmente; no volver a multiplicarlos por daño general ni velocidad de ataque hasta definir sus fórmulas. Conservar decimales internamente y limitar vida y energía a sus intervalos válidos.
-- Especial sin consumo de energía. Super solo con barra llena; consumirla al activar, incluso si falla. Recarga común provisional de 5/s; ambos tienen capacidad 200 (40 s desde cero). Recargar durante combate activo, según propuesta del GDD.
+- Energía actual aprobada en Pendientes_sistema_de_energia.md: recarga pasiva 1/s solo en combate activo; puño directo +3, patada directa +5, básico contra guardia +1, bloquear +3 y recibir daño directo +2. Especial cuesta 25; super requiere barra completa y la vacía. Pagar al iniciar incluso si falla. Mantener capacidad 200 y estadísticas originales. Una recompensa por ejecución/objetivo; en multigolpe defensivo cuenta el primer contacto. Combo completado +10 una vez, solo al conectar finalizador y derribar. Comprobar fondos antes del especial sin anticipar ese bonus. Ver docs/ENERGIA.md y COMBOS.md.
 - Hitbox para daño, hurtbox para recepción y pushbox para separación. Activar impactos solo en ventanas de simulación definidas. Registrar impactos por ejecución y objetivo; no aplicar daño cada fotograma. Las animaciones y efectos no son por sí solos colisiones.
 - Kevin: Impacto sísmico se evita saltando y no empuja al bloquear. Bebote imparable se detiene al contacto o al agotar distancia (hasta 65% de arena), expulsa hasta 35% limitado por bordes; aturdimiento de 1.5 s después del levantamiento, no acumulable. Bloqueado: sin expulsión ni aturdimiento. Sin invulnerabilidad; recuperación incluso si falla.
 - Felipe: Cabeza caliente empuja ligeramente solo si conecta sin bloqueo, sin aturdimiento extra. Huracán Quaker avanza como máximo media arena, hasta cuatro impactos de 75 separados por 0.20 s; último impacto empuja si no se bloquea. Sin invulnerabilidad.
@@ -119,7 +119,7 @@ Implementar únicamente la fase solicitada. No adelantar IA, red, cuentas, selec
 - Casos de referencia al llegar a las fases pertinentes:
   - Puño Kevin → Felipe: 66 sin bloqueo, 16.5 bloqueado.
   - Puño Felipe → Kevin: 33 sin bloqueo, 8.25 bloqueado.
-  - Super desde cero disponible a los 40 s activos, consumo incluso al fallar.
+  - Recarga pasiva 1/s: solo ella tarda 200 s hasta 200; contactos aceleran carga. Especial rechaza con menos de 25 y paga una vez; super consume al activar, incluso si falla.
   - Huracán Quaker no supera cuatro impactos; cada impacto solo una vez por objetivo.
   - Bebote imparable bloqueado no expulsa ni aturde; aturdimiento posterior al levantamiento.
   - Impacto sísmico esquivable por salto; no empuja al bloquear.

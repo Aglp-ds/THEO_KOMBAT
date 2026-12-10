@@ -2,6 +2,9 @@ import {AI} from '../data/ai.js';
 import {MOVES} from '../data/combat.js';
 import {MOVEMENT} from '../data/characters.js';
 import {CONTROLS} from '../data/settings.js';
+import {canAfford} from './energy.js';
+import {COMBOS} from '../data/combos.js';
+import {canCancelInto,comboProtected} from './combos.js';
 
 const neutral=()=>Object.fromEntries(Object.keys(CONTROLS[0]).map(key=>[key,{held:false,pressed:false}]));
 
@@ -19,6 +22,12 @@ export class ComputerPlayer {
     this.wait=AI.reaction+this.random()*AI.jitter;this.plan=neutral();
     const [opponent,self]=match.fighters;
     const distance=Math.abs(opponent.x-self.x),direction=opponent.x>self.x?'right':'left';
+    if(comboProtected(opponent)){
+      if(['idle','walk'].includes(self.state)&&distance<240)this.plan[direction==='left'?'right':'left'].held=true;
+      return this.plan;
+    }
+    const next=self.combo?COMBOS.routes[self.data.id][self.combo.step+1]:null;
+    if(next&&canCancelInto(self,next)&&this.random()<.6){this.plan[next].pressed=true;return this.plan;}
     if(!['idle','walk','jump'].includes(self.state))return this.plan;
     if(self.state==='jump'){this.plan[direction].held=distance>AI.approachDistance;return this.plan;}
     const threatened=opponent.state.startsWith('attack-')&&opponent.state!=='attack-recovery'&&distance<260;
@@ -33,7 +42,7 @@ export class ComputerPlayer {
     if(this.random()<.15)return this.plan;
     const moves=['punch','kick','special'].filter(name=>{
       const move=MOVES[self.data.id][name];
-      return distance<move.range+68&&(!move.groundOnly||opponent.y>=MOVEMENT.ground);
+      return canAfford(self,name)&&distance<move.range+68&&(!move.groundOnly||opponent.y>=MOVEMENT.ground);
     });
     if(moves.length)this.plan[moves[Math.floor(this.random()*moves.length)]].pressed=true;
     return this.plan;

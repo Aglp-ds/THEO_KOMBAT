@@ -1,5 +1,6 @@
 import { SPRITES } from '../data/sprites.js';
 import { COMBAT, MOVES } from '../data/combat.js';
+import {COMBOS} from '../data/combos.js';
 
 export function animationFrame(fighter, resultTime = null) {
   const clips = SPRITES[fighter.data.id];
@@ -10,7 +11,8 @@ export function animationFrame(fighter, resultTime = null) {
   }
   if (fighter.state==='draw') return {clip:clips.idle,frame:clips.idle.frames[0]};
   if (fighter.state==='falling' || fighter.state==='rising') {
-    const clip=clips[fighter.state], duration=fighter.state==='falling'?COMBAT.fallDuration:COMBAT.riseDuration;
+    const timing=fighter.comboKnockdown?COMBOS:COMBAT;
+    const clip=clips[fighter.state], duration=fighter.state==='falling'?timing.fallDuration:timing.riseDuration;
     return {clip,frame:clip.frames[Math.min(clip.frames.length-1,Math.floor(fighter.stateTime/duration*clip.frames.length))]};
   }
   if (fighter.state==='stunned') return {clip:clips.idle,frame:clips.idle.frames[0]};

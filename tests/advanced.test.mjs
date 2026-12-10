@@ -15,22 +15,24 @@ function step(fs,inputs=fs.map(()=>input())) {
 }
 function run(fs,ticks,inputs) {const events=[];for(let i=0;i<ticks;i++) events.push(...step(fs,inputs));return events;}
 function start(fs,index,move,guard=false) {
+  // Ability fixtures fund the new cost; rejection is tested in energy.test.mjs.
+  if(move==='special')fs[index].energy=Math.max(25,fs[index].energy);
   if(guard) run(fs,7,fs.map((_,i)=>input(i!==index?{block:{held:true}}:{})));
   step(fs,fs.map((_,i)=>input(i===index?{[move]:{pressed:true}}:guard?{block:{held:true}}:{})));
 }
-test('energía desde cero: no antes de 40 s, capacidad 200 y tasa común',()=>{
+test('recarga pasiva desde cero: 200 s sin contactos, capacidad 200 y tasa común',()=>{
   for(const data of CHARACTERS) {
     const f=new Fighter(data,500,1);
-    for(let i=0;i<2399;i++) f.update(dt,input());
+    for(let i=0;i<11999;i++) f.update(dt,input());
     assert.ok(f.energy<200); f.update(dt,input()); assert.equal(f.energy,200);
     for(let i=0;i<60;i++) f.update(dt,input()); assert.equal(f.energy,200);
     f.energy=0; f.update(dt,input({super:{pressed:true}})); assert.equal(f.state,'idle');
   }
 });
-test('especial gratuito y super consume al activar, aunque falle o sea interrumpido',()=>{
+test('especial cuesta 25 y super consume al activar, aunque falle o sea interrumpido',()=>{
   for(const index of [0,1]) {
     const fs=pair(), f=fs[index]; fs[1-index].x=index?238:1042;
-    f.energy=100; start(fs,index,'special'); assert.ok(f.energy>=100);
+    f.energy=100; start(fs,index,'special'); assert.ok(Math.abs(f.energy-(75+dt))<1e-8);
     run(fs,100); assert.equal(f.state,'idle');
     f.energy=200; start(fs,index,'super'); assert.equal(f.energy,0); assert.equal(f.state,'attack-startup');
     f.receiveHit(); assert.equal(f.state,'damage'); assert.equal(f.energy,0);
@@ -141,7 +143,7 @@ test('carga y multigolpe independientes del render; pausa no recarga ni avanza',
     const fs=pair(); fs[1].energy=200; start(fs,1,'super',true);
     const clock=new FixedClock(()=>step(fs,[input({block:{held:true}}),input()]));
     for(let i=0;i<=fps*2;i++) clock.advance(i*1000/fps);
-    assert.equal(fs[0].health,1455); assert.ok(Math.abs(fs[1].energy-10)<1e-8);
+    assert.equal(fs[0].health,1455); assert.ok(Math.abs(fs[1].energy-2)<1e-8);
     const energy=fs[1].energy; clock.reset(); clock.advance(600000); assert.equal(fs[1].energy,energy);
   }
 });

@@ -1,5 +1,9 @@
 import { MOVEMENT } from '../data/characters.js';
 import { COMBAT, MOVES } from '../data/combat.js';
+import {ENERGY} from '../data/energy.js';
+import {gainEnergy,canAfford,spendEnergy} from './energy.js';
+import {COMBOS} from '../data/combos.js';
+import {canCancelInto} from './combos.js';
 
 export class Fighter {
   constructor(data, x, facing) {
@@ -8,30 +12,42 @@ export class Fighter {
     this.health = data.stats.health; this.lastHit = null; this.attackName = null;
     this.attackFacing = facing; this.hitTargets = new Set(); this.hitDuration = 0; this.flightTime = 0;
     this.energy = 0; this.travelled = 0; this.hitIndex = 0; this.pendingStun = false;
+    this.energyTargets=new Set();this.energyGained=0;this.energySpent=0;
     this.hitTimes = new Map();
     this.launchRemaining = 0; this.launchDirection = 1;
+    this.combo=null;this.completedCombos=0;this.comboKnockdown=false;this.wakeProtection=0;
+    this.comboTravelStep=0;this.comboSourceId=null;
   }
   setState(state) {
     if (this.state === state) return;
+    if(!state.startsWith('attack-'))this.combo=null;
     this.state = state; this.stateTime = 0; this.animationTime = 0;
   }
   update(dt, actions) {
     this.movedAttack = false;
     this.previousX = this.x;
-    this.energy = Math.min(this.data.stats.energy, this.energy + COMBAT.energyRate * dt);
-    if (this.energy > this.data.stats.energy - 1e-8) this.energy = this.data.stats.energy;
+    this.wakeProtection=Math.max(0,this.wakeProtection-dt);
+    if(this.wakeProtection<1e-10)this.wakeProtection=0;
+    gainEnergy(this,ENERGY.passiveRate*dt);
     this.stateTime += dt; this.animationTime += dt;
     if (this.state === 'falling') {
-      const remainingTime = Math.max(dt, COMBAT.fallDuration - (this.stateTime-dt));
+      const duration=this.comboKnockdown?COMBOS.fallDuration:COMBAT.fallDuration;
+      const remainingTime = Math.max(dt, duration - (this.stateTime-dt));
       const distance = Math.min(this.launchRemaining, this.launchRemaining / remainingTime * dt);
-      this.x += this.launchDirection * distance; this.launchRemaining -= distance;
+      if(this.comboKnockdown)this.comboTravelStep=distance;
+      else this.x += this.launchDirection * distance;
+      this.launchRemaining -= distance;
       this.clampPosition();
-      if (this.stateTime+1e-10 >= COMBAT.fallDuration) this.setState('rising');
+      if (this.stateTime+1e-10 >= duration) this.setState('rising');
       return;
     }
     if (this.state === 'rising') {
-      if (this.stateTime+1e-10 >= COMBAT.riseDuration) {
-        this.setState(this.pendingStun ? 'stunned' : 'idle'); this.pendingStun = false;
+      if (this.stateTime+1e-10 >= (this.comboKnockdown?COMBOS.riseDuration:COMBAT.riseDuration)) {
+        if(this.comboKnockdown){
+          this.comboKnockdown=false;this.wakeProtection=COMBOS.wakeProtection;
+          this.setState(actions.block?.held?'block-active':'idle');
+        }else this.setState(this.pendingStun ? 'stunned' : 'idle');
+        this.pendingStun = false;
       }
       return;
     }
@@ -48,6 +64,11 @@ export class Fighter {
     if (this.state.startsWith('attack-')) {
       const move=MOVES[this.data.id][this.attackName];
       const phase=this.state.slice(7);
+      if(phase==='recovery'&&this.combo){
+        const command=['super','special','punch','kick'].find(name=>actions[name]?.pressed);
+        if(command&&canCancelInto(this,command)){this.beginAttack(command,true);return;}
+        if(command||this.stateTime>COMBOS.cancelWindowEnd+1e-10)this.combo=null;
+      }
       if (phase === 'active') {
         const hitIndex = move.hitInterval ? Math.min(move.hits-1, Math.floor((this.stateTime+1e-10)/move.hitInterval)) : 0;
         if (hitIndex !== this.hitIndex) { this.hitIndex = hitIndex; this.hitTargets.clear(); }
@@ -91,14 +112,10 @@ export class Fighter {
     }
     if (this.state!=='jump') {
       if (actions.block?.held) { this.setState(block.startup ? 'block-startup' : 'block-active'); return; }
-      const attack=actions.super?.pressed && this.energy>=this.data.stats.energy ? 'super' :
-        actions.special?.pressed ? 'special' : actions.punch?.pressed ? 'punch' : actions.kick?.pressed ? 'kick' : null;
+      const attack=actions.super?.pressed && canAfford(this,'super') ? 'super' :
+        actions.special?.pressed && canAfford(this,'special') ? 'special' : actions.punch?.pressed ? 'punch' : actions.kick?.pressed ? 'kick' : null;
       if (attack) {
-        this.attackName=attack; this.attackFacing=this.facing; this.hitTargets.clear();
-        this.hitTimes.clear();
-        this.hitIndex = 0; this.travelled = 0;
-        if (attack === 'super') this.energy = 0;
-        this.setState('attack-startup'); return;
+        this.beginAttack(attack);return;
       }
     }
     if (this.state !== 'jump' && actions.jump.pressed) { this.setState('takeoff'); return; }
@@ -115,6 +132,20 @@ export class Fighter {
       this.y=MOVEMENT.ground; this.velocityY=0; return true;
     }
     return false;
+  }
+  beginAttack(name,continuation=false) {
+    if(!spendEnergy(this,name))return false;
+    if(continuation&&this.combo){this.combo.step++;this.combo.confirmed=false;}
+    else this.combo=name===COMBOS.routes[this.data.id][0]?{step:0,targetId:null,confirmed:false,completed:false}:null;
+    this.attackName=name;this.attackFacing=this.facing;
+    this.hitTargets.clear();this.hitTimes.clear();this.energyTargets.clear();
+    this.hitIndex=0;this.travelled=0;this.setState('attack-startup');return true;
+  }
+  launchCombo(sourceId,direction) {
+    this.comboKnockdown=true;this.comboSourceId=sourceId;this.comboTravelStep=0;
+    this.y=MOVEMENT.ground;this.velocityY=0;this.pendingStun=false;
+    this.launchDirection=direction;this.launchRemaining=COMBOS.finisherPush*(MOVEMENT.right-MOVEMENT.left);
+    this.setState('falling');
   }
   receiveBlock(duration) {
     if (this.state === 'block-stun') return; // Consecutive contacts do not extend guard lock.

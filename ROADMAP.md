@@ -8,7 +8,53 @@ la excepción reemplazada de Impacto sísmico se registran en
 [docs/PRESION-COMBATE.md](docs/PRESION-COMBATE.md). No cambia la versión ni
 constituye aprobación de balance final.
 
+### Corrección de golpes a distancia — 9 de diciembre de 2026
+
+- [x] Reproducir desajuste entre escala de sprites, posiciones y hitboxes al ensanchar pantalla.
+- [x] Aplicar la misma cámara a personajes, distancias, cajas y efectos sin cambiar simulación.
+- [x] Ajustar alcance provisional de patada y puño de Felipe a sus poses activas.
+- [x] Verificar límites en ambos sentidos, fallos a distancia y respuesta de Kevin tras bloquear.
+- [x] 81/81 pruebas Node; ocho casos visuales y regresión a 390/768/1280 px aprobados.
+
+Evidencia: docs/ALCANCE.md. Pendiente aceptación jugable del usuario; sin cambios
+de daño, estadísticas, tiempos, empuje o versión. Cambios locales, sin push.
+
 **Versión del documento:** 0.1 · 6 de diciembre de 2026
+
+### Sistema de energía compartida — 9 de diciembre de 2026
+
+- [x] Sustituir recarga 5/s por 1/s activo y conservar barra 0–200, inicio en cero.
+- [x] Recompensas fijas de básicos, guardia y daño sin depender del daño infligido.
+- [x] Especial 25 y super barra completa, pago al inicio y sin reembolso por fallo.
+- [x] Evitar recompensas repetidas; multigolpe defensivo se cuenta por primer contacto.
+- [x] Actualizar HUD, instrucciones, CPU y fixtures de habilidades al nuevo coste.
+- [x] 91 pruebas Node y pruebas de energía/habilidades/diseño en navegador aprobadas.
+- [x] Medir 28 partidas a 30/60/144 FPS: 20/43 especiales y 0/4 supers Kevin/Felipe.
+- [x] Integrar +10 por combo finalizado: el usuario aportó después
+  Pendientes_sistema_de_combos.md; dos rutas provisionales implementadas y verificadas.
+- [ ] Validar balance humano y luego ajustar brief/fichas originales si se aprueban valores.
+
+Fuente original conservada en docs/Pendientes_sistema_de_energia.md. Reglas,
+tratamiento multigolpe, medidas y límites en docs/ENERGIA.md y BALANCE-ENERGIA.json.
+Las rutas no se derivan de los ejemplos numéricos de energía; proceden del
+documento de combos aportado después para prototipo. Sin push ni publicación.
+
+### Combos cerrados provisionales — 9 de diciembre de 2026
+
+Documento aportado para resolver la dependencia de energía. Se prueban únicamente
+sus dos rutas de ejemplo como prototipo, sin convertirlas en fichas definitivas.
+
+- [x] Seguimiento de cadena, canCancelInto, ventana 0–0.18 s y cancelación solo al conectar.
+- [x] Kevin puño→patada→especial; Felipe puño→puño→patada→especial, sin bucles de cancelación.
+- [x] Empuje intermedio 1%, expulsión final 25% con retroceso inverso en ambas esquinas.
+- [x] Caída 0.6 s, levantamiento 0.4 s y protección hasta devolver control más 0.20 s.
+- [x] Bonus +10 una vez; especial paga 25 antes del bonus; fallo/guardia/interrupción no derriban.
+- [x] HUD de siguiente tecla, cartel de combo, protección visible y compatibilidad de CPU.
+- [x] 110 pruebas Node y navegador: cuatro rutas centro/esquina, energía y diseño aprobados.
+- [ ] Validación humana de ventanas, rutas, daño y oportunidades defensivas; ajustes futuros pendientes.
+
+Evidencia: docs/COMBOS.md. Sin supers como finalizadores, rutas adicionales, cambio
+de estadísticas, versión nueva, push ni publicación.
 
 Objetivo: entregar una primera demo web de peleas 2D entre Kevin y Felipe, con HTML, CSS, JavaScript puro y Canvas 2D. Este documento organiza el trabajo; GDD.md define el diseño y AGENTS.md las instrucciones técnicas. No modifica sus reglas ni autoriza automáticamente fases futuras.
 

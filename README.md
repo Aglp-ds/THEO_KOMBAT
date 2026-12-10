@@ -33,6 +33,8 @@ Botones y opciones quedan debajo. El diagnóstico muestra FPS de renderizado,
 pasos de simulación y carga de 27 imágenes (escenario y 26 hojas).
 Los paneles muestran estado, vida, energía, «SUPER LISTO», último daño y coordenadas.
 «Ver colisiones» muestra hitbox roja (solo activa), hurtbox verde y pushbox amarilla.
+Personajes, distancias y colisiones comparten una cámara proporcional para evitar
+golpes visualmente largos al ampliar la ventana. [Corrección de alcance](docs/ALCANCE.md).
 
 | Acción | P1 | P2 |
 |---|---|---|
@@ -44,14 +46,37 @@ Los paneles muestran estado, vida, energía, «SUPER LISTO», último daño y co
 
 A/D y ←/→ permiten caminar; W y ↑ saltan por pulsación. Kevin es más lento y
 salta menos alto que Felipe. Acercarse para golpear. Puño y patada por pulsación;
-bloqueo sostenido. No hay ataques aéreos ni cancelaciones durante recuperación.
+bloqueo sostenido. No hay ataques aéreos. Solo se permite cancelar recuperación
+dentro de las rutas de combo indicadas abajo y después de un impacto sin bloqueo.
 La repetición automática no genera ataques o saltos nuevos.
 El especial de Kevin es Impacto sísmico y su super Bebote imparable;
 los de Felipe son Cabeza caliente y Huracán Quaker. Las teclas corresponden al
 jugador, independientemente del personaje elegido.
-Especial sin coste; super consume 200 al activar. Carga desde cero en 40 segundos
-de simulación activa (5/s). Saltar o salir de trayectoria permite esquivar; bloquear
-reduce daño y evita empuje/expulsión/aturdimiento. No hay invulnerabilidad del super.
+Especial cuesta 25; super requiere y consume la barra completa de 200 al activar,
+incluso si falla. Ambos usan la misma barra. Recarga pasiva +1/s; puño directo +3,
+patada directa +5, básico contra guardia +1, bloquear +3 y recibir daño directo +2.
+Especial/super no recompensan al atacante. Una recompensa por ejecución/objetivo,
+incluso en supers multigolpe. El HUD indica cuándo hay energía para especial o super.
+Completar un combo con finalizador conectado y derribo añade +10 una sola vez.
+Solo la recarga pasiva tarda 200 s; hay que participar para cargar el super durante
+una ronda de 99 s. [Economía, medidas y combos pendientes](docs/ENERGIA.md).
+Saltar o salir de trayectoria permite esquivar; bloqueo reduce daño y evita
+expulsión/aturdimiento del super, con empuje normal según el ajuste de presión.
+No hay invulnerabilidad del super.
+
+Combos provisionales (pulsa y suelta cada tecla; no basta mantenerla):
+
+| Personaje | P1 | P2 |
+|---|---|---|
+| Kevin | F → G → R | J → K → U |
+| Felipe | F → F → G → R | J → J → K → U |
+
+La siguiente pulsación debe entrar durante los primeros 0.18 s de recuperación
+del golpe conectado; el HUD muestra «COMBO» y la tecla válida. Especial requiere
+25 antes de activarse, sin anticipar el bonus. Fallo, guardia, interrupción,
+secuencia incorrecta o ventana expirada cortan la cadena. El finalizador expulsa
+y derriba; hay protección hasta recuperar control y durante 0.20 s adicionales.
+En esquina, el empuje sobrante retrocede al atacante. [Reglas y pruebas](docs/COMBOS.md).
 Pérdida de foco o pestaña oculta: limpiar entrada y pausar; volver y pulsar
 «Reanudar partida». El reloj descarta el tiempo de pausa.
 
@@ -83,8 +108,11 @@ selección vuelve a sortear el primer turno. [Detalle y pruebas](docs/SCREENS.md
 node --test tests/*.test.mjs
 ```
 
-Las pruebas Node no requieren paquetes externos; también `npm test`. Resultados históricos de la demo en
-[docs/TESTS-v0.1.0.md](docs/TESTS-v0.1.0.md). Con el servidor iniciado, abrir
+Las pruebas Node no requieren paquetes externos; también `npm test`.
+Regresión actual: 110/110 pruebas Node aprobadas; inspección visual de alcance en
+<http://127.0.0.1:8000/tests/reach-browser.html> (ocho casos con cajas visibles).
+Combos, energía y protección: <http://127.0.0.1:8000/tests/combos-browser.html>.
+Resultados históricos en [docs/TESTS-v0.1.0.md](docs/TESTS-v0.1.0.md). Con el servidor iniciado, abrir
 <http://127.0.0.1:8000/tests/demo-browser.html> para efectos, audio y diseño real
 a 390/768/1280 px. Regresión de partida:
 <http://127.0.0.1:8000/tests/match-browser.html> para comprobar HUD, inicio, pausa,

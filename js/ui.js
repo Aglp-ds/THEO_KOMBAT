@@ -1,3 +1,8 @@
+import {energyCost} from './energy.js';
+import {COMBOS} from '../data/combos.js';
+import {CONTROLS} from '../data/settings.js';
+import {canCancelInto} from './combos.js';
+
 export function createUI(root=document) {
   const find=id=>root.querySelector(`#${id}`);
   const timer=find('timer'),message=find('match-message');
@@ -18,7 +23,10 @@ export function createUI(root=document) {
         ui.healthText.textContent=`${Number(fighter.health.toFixed(2))} / ${stats.health}`;
         ui.energy.max=stats.energy;ui.energy.value=fighter.energy;
         ui.energyText.textContent=`${fighter.energy.toFixed(1)} / ${stats.energy}`;
-        ui.ready.textContent=fighter.energy>=stats.energy?'SUPER LISTO':'CARGANDO SUPER';
+        const cost=energyCost(fighter,'special');
+        ui.ready.textContent=fighter.energy>=stats.energy?'SUPER LISTO':fighter.energy>=cost?`ESPECIAL LISTO · ${cost}`:`ESPECIAL ${cost} · SUPER ${stats.energy}`;
+        const next=fighter.combo?COMBOS.routes[fighter.data.id][fighter.combo.step+1]:null;
+        if(next&&canCancelInto(fighter,next))ui.ready.textContent+=` · COMBO: ${CONTROLS[i][next].replace('Key','')}`;
       });
     },
   };

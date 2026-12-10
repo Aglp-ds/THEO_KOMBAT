@@ -34,6 +34,8 @@ test('patadas usan daño base y permiten nueva ejecución tras recuperación',()
   for(const index of [0,1]) {
     const fs=pair(), target=fs[1-index], expected=damageAfterDefense(MOVES[fs[index].data.id].kick.damage,target.data.stats.defense);
     attack(fs,index,'kick'); assert.equal(target.health,target.data.stats.health-expected);
+    // Pushback may leave the second kick out of range; close the distance again.
+    fs[0].x=500;fs[1].x=624;
     attack(fs,index,'kick'); assert.equal(target.health,target.data.stats.health-expected*2);
   }
 });

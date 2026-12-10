@@ -18,8 +18,9 @@ try {
     const canvas=document.createElement('canvas');canvas.width=1280;canvas.height=720;document.body.append(canvas);
     render(canvas.getContext('2d'),stage,0,false,fs,images,true);
   };
-  const charge=fs=>{for(let i=0;i<2400;i++)step(fs);assert(fs.every(f=>f.energy===200),'Carga a los 40 s');};
+  const charge=fs=>{for(let i=0;i<12000;i++)step(fs);assert(fs.every(f=>f.energy===200),'Carga pasiva a los 200 s en laboratorio');};
   let fs=pair();
+  fs[0].energy=25;
   step(fs,[input({special:{pressed:true}}),input()]);
   for(let i=0;i<30;i++)step(fs);
   assert(fs[1].lastHit?.damage===123.75,'Impacto sísmico');
@@ -43,8 +44,8 @@ try {
     }
   }
   assert(count===4 && fs[0].health===1320,'Cuatro impactos de Huracán');
-  fs=pair();step(fs,[input(),input({special:{pressed:true}})]);
+  fs=pair();fs[1].energy=25;step(fs,[input(),input({special:{pressed:true}})]);
   for(let i=0;i<90;i++)step(fs);
   assert(fs[0].health===1425 && fs[0].pendingStun===false,'Cabeza caliente sin aturdimiento');
-  document.querySelector('#result').textContent='APROBADO · 23 imágenes · energía 40 s · consumo · 4 habilidades · caída/levantamiento/aturdimiento · Huracán 4 impactos. Ver pruebas Node para cobertura completa.';
+  document.querySelector('#result').textContent='APROBADO · 27 imágenes · energía pasiva 1/s · especial 25 · super 200 · 4 habilidades · caída/levantamiento/aturdimiento · Huracán 4 impactos. Ver pruebas Node para cobertura completa.';
 } catch(error) { document.querySelector('#result').textContent=`ERROR: ${error.message}`;console.error(error); }

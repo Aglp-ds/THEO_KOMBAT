@@ -30,6 +30,12 @@ Un generador con semilla permite repetir pruebas; cada Session recibe una semill
 aleatoria local y la revancha reinicia esa secuencia. No hay conexión externa,
 aprendizaje, servicios de IA ni dependencias. Datos y reglas de fichas intactos.
 
+Ampliación posterior de combos: la CPU puede intentar la siguiente transición
+de su ruta en sus decisiones habituales (60% por oportunidad válida). Respeta
+la misma ventana y coste que el jugador; no tiene confirmación instantánea ni
+garantía de completar rutas. Ante un defensor protegido deja de atacar y puede
+retirarse. Ver COMBOS.md; no se añaden dificultades nuevas.
+
 ## Pruebas
 
 ```sh

@@ -82,6 +82,12 @@ Impacto sísmico ahora empuja también al bloquearse (4.5% del ancho jugable),
 reemplazando la excepción anterior indicada más abajo en este documento y en
 la ficha original. Detalles y límites en [docs/PRESION-COMBATE.md](docs/PRESION-COMBATE.md).
 
+Corrección solicitada el 9 de diciembre de 2026 por golpes visualmente lejanos de
+ambos luchadores: cámara común para arte y geometría. Alcance técnico provisional
+de la patada de Felipe 90 y de su puño 98 (ancho de hitbox desde offset 30),
+acotados por las poses activas. Sustituyen 160 y 100 respectivamente, sin cambiar
+daños ni tiempos de fichas. Evidencia y límites en docs/ALCANCE.md.
+
 ### 5.1 Estadísticas
 
 | Estadística | Función |
@@ -109,16 +115,34 @@ El bloqueo reduce un 75% adicional del daño restante, no elimina todo el daño.
 
 ### 5.3 Ataques y recuperación
 
-Cada ataque define nombre, ejecución, daño base, alcance, tiempo de ejecución, recuperación y animación. El especial no consume energía. Los tiempos de preparación, contacto y recuperación deben sincronizarse con las animaciones.
+Cada ataque define nombre, ejecución, daño base, alcance, tiempo de ejecución, recuperación y animación. El especial consume 25 de la barra compartida, según la ampliación de energía aprobada el 9 de diciembre de 2026. Los tiempos de preparación, contacto y recuperación deben sincronizarse con las animaciones.
 
-Propuesta para el prototipo: los ataques no se pueden encadenar durante su recuperación; no hay cancelaciones ni ataques aéreos hasta que se definan. El daño solo se aplica en el intervalo activo de contacto, una vez por ataque, salvo movimientos multigolpe expresamente definidos. La prioridad de impactos simultáneos, interrupción por daño, bloqueo direccional y duración de la reacción al golpe quedan pendientes de definir.
+Ampliación de combos del 9 de diciembre de 2026: se prueban las dos rutas propuestas
+en [Pendientes_sistema_de_combos.md](docs/Pendientes_sistema_de_combos.md), Kevin
+puño→patada→especial y Felipe puño→puño→patada→especial. Cancelación de recuperación
+solo tras conectar sin bloqueo, en ventana 0–0.18 s. Empuje intermedio 1%, final
+25% con transferencia inversa en esquina; caída 0.6 s, levantamiento 0.4 s y
+protección hasta actuar más 0.20 s. Finalizador sin otra cancelación y bonus +10
+una vez al conectar y derribar. Sin rutas básicas de derribo ni supers como
+finalizadores hasta que se autoricen. Son valores de prototipo, sin escalado de
+daño ni cambios de estadísticas. Detalles y pruebas: docs/COMBOS.md.
+
+No hay ataques aéreos. El daño solo se aplica en la ventana activa, una vez por
+ejecución salvo multigolpe definido. Los hitstun/blockstun ordinarios se conservan:
+no se concede inmovilización extra para garantizar la cadena; el defensor puede
+escapar o bloquear entre movimientos si recupera control. Un combo cortado
+conserva la recuperación normal y no da derribo ni bonus gratuitos.
 
 ### 5.4 Energía y super (reglas existentes)
 
-- La energía se recarga automáticamente con el tiempo, a una tasa común.
+- Diseño actual aprobado: [Pendientes_sistema_de_energia.md](docs/Pendientes_sistema_de_energia.md), que sustituye 5/s y especial gratuito. Valores provisionales; fichas originales intactas.
+- La energía se recarga a 1/s durante combate activo y mediante recompensas fijas: puño directo +3, patada directa +5, básico contra guardia +1, bloquear +3 y recibir daño directo +2.
 - Cada luchador tiene su energía máxima propia, que equivale al coste de su super.
 - El super solo se activa con la barra llena y la vacía al activarse, incluso si falla (fichas de Kevin y Felipe).
-- Tasa provisional: 5 puntos por segundo. Ambos luchadores tienen 200 de energía máxima, por lo que tardan 40 segundos en cargar desde cero.
+- Especial cuesta 25 al iniciar, incluso si falla; no se activa sin fondos. Especial y super comparten barra, limitada a 0–200. Especial y super no dan energía al atacante al conectar. Fallar no recompensa.
+- Una recompensa por ejecución/objetivo. En supers multigolpe, el primer contacto válido concede al defensor +3 si bloquea o +2 si recibe directo, una sola vez aunque cambie su guardia después.
+- El bonus de combo completo es +10 al conectar finalizador y derribar. Integrado con las dos rutas provisionales aportadas posteriormente en Pendientes_sistema_de_combos.md; no se consideran fichas definitivas. No se anticipa ese bonus para pagar el especial.
+- Solo la recarga pasiva tarda 200 s desde cero; en una ronda de 99 s no basta para el super. Contactos válidos aceleran la carga. Métricas y pruebas en docs/ENERGIA.md.
 
 `Tiempo de recarga = energía máxima / energía por segundo`
 
@@ -239,7 +263,7 @@ El desarrollo se hará por versiones. No incorporar sistemas fuera del alcance s
 
 - Un puño de Kevin (80) contra Felipe (defensa 35) debe infligir 66, o 16.5 si bloquea, usando daño base directamente.
 - Un puño de Felipe (55) contra Kevin (defensa 80) debe infligir 33, o 8.25 si bloquea.
-- Con energía inicial cero y tasa de 5/s, el super debe estar disponible a los 40 s de combate activo, no antes. Consumir toda la barra aunque falle.
+- Energía inicial cero y recarga pasiva 1/s solo en combate activo. Recompensas por acción una vez, costes de especial 25 y super barra completa; consumir al activar incluso si falla.
 - Huracán Quaker debe aplicar como máximo cuatro impactos; nunca daño repetido por cada fotograma de renderizado.
 - Bebote imparable bloqueado no debe expulsar ni aturdir; sin bloqueo el aturdimiento empieza después del levantamiento.
 - Impacto sísmico debe poder evitarse con salto y no empujar si se bloquea.
@@ -259,7 +283,7 @@ Riesgo de balance: la vida efectiva de Kevin ante daño sin bloquear es 1500 / 0
 | Bloqueo direccional y ataques aéreos | Pendientes; no añadir acciones no documentadas |
 | Reglas de impacto simultáneo y cruce | Pendientes |
 | Redondeo de daño | Propuesta: decimales internos |
-| Recarga de energía | 5/s provisional; inicio en cero propuesto |
+| Recarga de energía | 1/s y recompensas fijas aprobadas; valores provisionales; inicio en cero |
 | Rondas, tiempo y desempate | Propuesta: una ronda, 99 s, porcentaje de vida |
 | Controles | Asignación provisional de la sección 4 |
 | Arte de escenario, retratos y audio | Pendientes de selección o verificación |

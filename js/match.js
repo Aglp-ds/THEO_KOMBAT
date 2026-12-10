@@ -12,7 +12,7 @@ export class Match {
     this.phase='ready'; this.paused=false; this.remaining=MATCH_RULES.duration;
     this.countdown=MATCH_RULES.countdown; this.activeTime=0; this.result=null;
     this.events=[];
-    this.metrics={ticks:0,blockTicks:[0,0],hits:[0,0],blockedHits:[0,0],damage:[0,0],moves:[{},{}]};
+    this.metrics={ticks:0,blockTicks:[0,0],hits:[0,0],blockedHits:[0,0],damage:[0,0],moves:[{},{}],combos:[0,0]};
   }
   start() { if(this.phase==='ready') {this.phase='countdown';this.events=[{type:'countdown',value:3}];} }
   pause() { if(['countdown','active'].includes(this.phase)) this.paused=true; }
@@ -48,6 +48,10 @@ export class Match {
       this.metrics.hits[actor]++;this.metrics.damage[actor]+=damage;
       if(contact.blocked)this.metrics.blockedHits[actor]++;
       this.events.push({type:'hit',actor,target,character:contact.attacker.data.id,move:contact.attacker.attackName,blocked:contact.blocked,damage,x:contact.target.x,y:contact.target.y-160});
+      if(contact.comboOutcome==='finisher'){
+        this.metrics.combos[actor]++;
+        this.events.push({type:'combo',actor,x:contact.attacker.x,y:contact.attacker.y-285});
+      }
     }
     this.activeTime+=dt;this.remaining=Math.max(0,this.remaining-dt);
     if(this.remaining<1e-8) this.remaining=0;
@@ -65,6 +69,7 @@ export class Match {
     this.events.push({type:'result',reason,winner});
     this.fighters.forEach((f,i)=>{
       f.y=MOVEMENT.ground;f.velocityY=0;
+      f.comboKnockdown=false;f.wakeProtection=0;f.comboTravelStep=0;f.launchRemaining=0;f.pendingStun=false;
       f.setState(winner===null?'draw':winner===i?'victory':'defeat');
     });
   }

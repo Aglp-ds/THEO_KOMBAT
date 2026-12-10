@@ -1,0 +1,325 @@
+{
+  "kind": "offline-scripted-not-human-balance",
+  "fps": 60,
+  "summary": {
+    "matches": 28,
+    "winsKevin": 24,
+    "winsFelipe": 4,
+    "draws": 0,
+    "meanSeconds": 21.968,
+    "minSeconds": 10.9,
+    "maxSeconds": 49.633,
+    "blockTimePercent": [
+      7.923,
+      11.884
+    ],
+    "blockedContacts": 0,
+    "contacts": 636,
+    "supers": [
+      0,
+      4
+    ],
+    "specials": [
+      9,
+      42
+    ],
+    "combos": [
+      0,
+      0
+    ],
+    "energyGained": [
+      2639.1,
+      2460.683
+    ],
+    "energySpent": [
+      225,
+      1850
+    ],
+    "energyPerActiveSecond": [
+      4.291,
+      4
+    ]
+  },
+  "groups": [
+    {
+      "profile": "pressure/pressure",
+      "matches": 4,
+      "winsKevin": 4,
+      "winsFelipe": 0,
+      "draws": 0,
+      "meanSeconds": 19.025,
+      "minSeconds": 18.85,
+      "maxSeconds": 19.2,
+      "blockTimePercent": [
+        0,
+        0
+      ],
+      "blockedContacts": 0,
+      "contacts": 96,
+      "supers": [
+        0,
+        0
+      ],
+      "specials": [
+        0,
+        12
+      ],
+      "combos": [
+        0,
+        0
+      ],
+      "energyGained": [
+        412.1,
+        316.1
+      ],
+      "energySpent": [
+        0,
+        300
+      ],
+      "energyPerActiveSecond": [
+        5.415,
+        4.154
+      ]
+    },
+    {
+      "profile": "guard/pressure",
+      "matches": 4,
+      "winsKevin": 4,
+      "winsFelipe": 0,
+      "draws": 0,
+      "meanSeconds": 18.275,
+      "minSeconds": 17.583,
+      "maxSeconds": 18.967,
+      "blockTimePercent": [
+        18.377,
+        0
+      ],
+      "blockedContacts": 0,
+      "contacts": 94,
+      "supers": [
+        0,
+        0
+      ],
+      "specials": [
+        0,
+        10
+      ],
+      "combos": [
+        0,
+        0
+      ],
+      "energyGained": [
+        405.1,
+        307.1
+      ],
+      "energySpent": [
+        0,
+        250
+      ],
+      "energyPerActiveSecond": [
+        5.542,
+        4.201
+      ]
+    },
+    {
+      "profile": "pressure/guard",
+      "matches": 4,
+      "winsKevin": 4,
+      "winsFelipe": 0,
+      "draws": 0,
+      "meanSeconds": 11.075,
+      "minSeconds": 10.9,
+      "maxSeconds": 11.25,
+      "blockTimePercent": [
+        0,
+        30.098
+      ],
+      "blockedContacts": 0,
+      "contacts": 52,
+      "supers": [
+        0,
+        0
+      ],
+      "specials": [
+        0,
+        0
+      ],
+      "combos": [
+        0,
+        0
+      ],
+      "energyGained": [
+        248.3,
+        148.3
+      ],
+      "energySpent": [
+        0,
+        0
+      ],
+      "energyPerActiveSecond": [
+        5.605,
+        3.348
+      ]
+    },
+    {
+      "profile": "spacing/pressure",
+      "matches": 4,
+      "winsKevin": 4,
+      "winsFelipe": 0,
+      "draws": 0,
+      "meanSeconds": 19.4,
+      "minSeconds": 18.85,
+      "maxSeconds": 20.7,
+      "blockTimePercent": [
+        0,
+        0
+      ],
+      "blockedContacts": 0,
+      "contacts": 95,
+      "supers": [
+        0,
+        0
+      ],
+      "specials": [
+        4,
+        12
+      ],
+      "combos": [
+        0,
+        0
+      ],
+      "energyGained": [
+        387.6,
+        320.6
+      ],
+      "energySpent": [
+        100,
+        300
+      ],
+      "energyPerActiveSecond": [
+        4.995,
+        4.131
+      ]
+    },
+    {
+      "profile": "pressure/spacing",
+      "matches": 4,
+      "winsKevin": 4,
+      "winsFelipe": 0,
+      "draws": 0,
+      "meanSeconds": 17.671,
+      "minSeconds": 15.967,
+      "maxSeconds": 20.933,
+      "blockTimePercent": [
+        0,
+        0
+      ],
+      "blockedContacts": 0,
+      "contacts": 74,
+      "supers": [
+        0,
+        0
+      ],
+      "specials": [
+        5,
+        8
+      ],
+      "combos": [
+        0,
+        0
+      ],
+      "energyGained": [
+        317.683,
+        250.683
+      ],
+      "energySpent": [
+        125,
+        200
+      ],
+      "energyPerActiveSecond": [
+        4.494,
+        3.547
+      ]
+    },
+    {
+      "profile": "guard/guard",
+      "matches": 4,
+      "winsKevin": 0,
+      "winsFelipe": 4,
+      "draws": 0,
+      "meanSeconds": 49.304,
+      "minSeconds": 48.667,
+      "maxSeconds": 49.633,
+      "blockTimePercent": [
+        17.899,
+        30.305
+      ],
+      "blockedContacts": 0,
+      "contacts": 129,
+      "supers": [
+        0,
+        4
+      ],
+      "specials": [
+        0,
+        0
+      ],
+      "combos": [
+        0,
+        0
+      ],
+      "energyGained": [
+        456.217,
+        801.8
+      ],
+      "energySpent": [
+        0,
+        800
+      ],
+      "energyPerActiveSecond": [
+        2.313,
+        4.066
+      ]
+    },
+    {
+      "profile": "charge/charge",
+      "matches": 4,
+      "winsKevin": 4,
+      "winsFelipe": 0,
+      "draws": 0,
+      "meanSeconds": 19.025,
+      "minSeconds": 18.85,
+      "maxSeconds": 19.2,
+      "blockTimePercent": [
+        0,
+        0
+      ],
+      "blockedContacts": 0,
+      "contacts": 96,
+      "supers": [
+        0,
+        0
+      ],
+      "specials": [
+        0,
+        0
+      ],
+      "combos": [
+        0,
+        0
+      ],
+      "energyGained": [
+        412.1,
+        316.1
+      ],
+      "energySpent": [
+        0,
+        0
+      ],
+      "energyPerActiveSecond": [
+        5.415,
+        4.154
+      ]
+    }
+  ]
+}

@@ -23,6 +23,7 @@ test('CPU espera la cuenta y el intervalo de reacción, y no modifica combatient
 test('CPU produce puño, patada, especial, bloqueo, salto y super mediante entradas normales',()=>{
   for(const [value,move] of [[.2,'punch'],[.6,'kick'],[.95,'special']]){
     const m=closeMatch(),cpu=new ComputerPlayer();cpu.random=()=>value;
+    m.fighters[1].energy=25;
     assert.equal(cpu.sample(.3,m)[move].pressed,true);
     assert.equal(cpu.sample(dt,m)[move].pressed,false);
   }

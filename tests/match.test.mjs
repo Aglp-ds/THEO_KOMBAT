@@ -18,7 +18,7 @@ test('inicio y cuenta: vida completa, energía cero; no hay acciones, tiempo ni 
   run(m,179,[input({right:{held:true},super:{pressed:true}}),input()]);assert.equal(m.phase,'countdown');
   assert.equal(m.fighters[0].x,380);assert.equal(m.fighters[0].energy,0);
   run(m,1);assert.equal(m.phase,'active');assert.equal(m.remaining,99);assert.equal(m.message,'¡A PELEAR!');
-  run(m,60);assert.ok(Math.abs(m.remaining-98)<1e-8);assert.ok(Math.abs(m.fighters[0].energy-5)<1e-8);
+  run(m,60);assert.ok(Math.abs(m.remaining-98)<1e-8);assert.ok(Math.abs(m.fighters[0].energy-1)<1e-8);
 });
 test('tiempo exacto 99 s activos, sin KO; empate por igual porcentaje',()=>{
   const m=active();run(m,5939);assert.equal(m.phase,'active');run(m,1);
