@@ -16,8 +16,8 @@ try {
   const root=document.querySelector('#fixture');root.append(parsed.querySelector('main'));
   root.querySelectorAll('[data-screen]').forEach(panel=>{panel.hidden=panel.dataset.screen!=='match';});
   const target=new EventTarget(),session=new Session(target),ui=createUI(root);
-  const press=name=>{for(const type of ['keydown','keyup']){
-    const event=new Event(type,{cancelable:true});Object.assign(event,{code:CONTROLS[0][name],repeat:false});target.dispatchEvent(event);
+  const press=(name,player=0)=>{for(const type of ['keydown','keyup']){
+    const event=new Event(type,{cancelable:true});Object.assign(event,{code:CONTROLS[player][name],repeat:false});target.dispatchEvent(event);
   }};
   const snapshot=(label,match,events=[])=>{
     const h=document.createElement('h2');h.textContent=label;
@@ -57,5 +57,38 @@ try {
     render(root.querySelector('#arena').getContext('2d'),stage,session.ticks,false,session.match.fighters,images,false,session.match,{spriteAspect:(rect.width/rect.height)/(1280/720)});
     cases++;
   }
-  document.querySelector('#checks').textContent=`APROBADO · ${cases} cadenas por controles reales · HUD de cancelación · bonus único +10 · centro/esquina · caída/levantamiento · guardia antes de perder protección · 27 imágenes.`;
+  for(const id of ['kevin','felipe'])for(const route of [
+    ['punch','punch','kick'],['kick','punch','kick']]){
+    session.start([id,id==='kevin'?'felipe':'kevin']);session.match.phase='active';session.advance(0);
+    const [a,b]=session.match.fighters;a.x=500;b.x=624;a.energy=0;a.facing=a.attackFacing=1;b.facing=-1;
+    let frame=0,sent=0,bonus=[];
+    const step=()=>{session.advance(++frame*1000/60);ui.update(session.match,true);return session.consumeEvents();};
+    for(let n=0;n<240&&!a.completedCombos;n++){
+      if(!sent||(sent<route.length&&a.state==='attack-recovery'&&a.combo?.confirmed&&a.combo.step===sent-1))
+        press(route[sent++]);
+      bonus.push(...step().filter(event=>event.type==='combo'));
+    }
+    assert(sent===3&&a.completedCombos===1&&bonus.length===1,'Combo universal '+id+' '+route.join('/'));
+    assert(a.energySpent===0&&b.comboKnockdown,'Universal sin coste y con derribo');
+    snapshot(`${id} · universal ${route.join(' → ')} · derribo y +10`,session.match,bonus);
+    cases++;
+  }
+  session.start(['kevin','felipe']);session.match.phase='active';session.advance(0);
+  const [defender,attacker]=session.match.fighters;
+  defender.x=500;attacker.x=624;defender.energy=15;
+  defender.facing=1;attacker.facing=attacker.attackFacing=-1;
+  const guard=new Event('keydown',{cancelable:true});Object.assign(guard,{code:CONTROLS[0].block,repeat:false});target.dispatchEvent(guard);
+  press('punch',1);
+  let frame=0,blocked=false,kicked=false,rejections=[];
+  for(let n=0;n<120&&!attacker.comboKnockdown;n++){
+    if(blocked&&!kicked){press('kick');kicked=true;}
+    session.advance(++frame*1000/60);ui.update(session.match,true);
+    rejections.push(...session.consumeEvents().filter(event=>event.type==='defensive'));
+    if(defender.defensiveWindow>0)blocked=true;
+  }
+  assert(blocked&&kicked&&attacker.comboKnockdown&&rejections.length===1,'Rechazo tras bloqueo');
+  assert(defender.energySpent===15&&defender.completedCombos===0,'Rechazo sin bonus');
+  snapshot('Universal defensivo · patada de rechazo, coste 15 y derribo',session.match,rejections);
+  cases++;
+  document.querySelector('#checks').textContent=`APROBADO · ${cases} cadenas por controles reales · universales y exclusivas · bonus único · rechazo sin bonus · centro/esquina · guardia y protección · 27 imágenes.`;
 }catch(error){document.querySelector('#checks').textContent='ERROR: '+error.message;console.error(error);}

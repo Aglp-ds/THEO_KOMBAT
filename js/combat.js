@@ -47,9 +47,12 @@ export function resolveCombat(fighters) {
     target.health=Math.max(0,Math.min(target.data.stats.health,target.health-damage));
     target.lastHit={ damage, blocked, move:move.name, attacker:attacker.data.name };
     rewardContact({attacker,target,blocked,move});
-    if(comboOutcome==='finisher'){
-      target.launchCombo(attacker.data.id,facing);
-      gainEnergy(attacker,ENERGY.comboBonus);attacker.completedCombos++;
+    if(comboOutcome==='finisher'||comboOutcome==='defensive'){
+      target.launchCombo(attacker.data.id,facing,
+        comboOutcome==='defensive'?COMBOS.defensive.push:COMBOS.finisherPush);
+      if(comboOutcome==='finisher'){
+        gainEnergy(attacker,ENERGY.comboBonus);attacker.completedCombos++;
+      }
       continue;
     }
     if (blocked) target.receiveBlock(move.blockstun);

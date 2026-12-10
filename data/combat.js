@@ -1,5 +1,6 @@
 // Execution = startup + active; recovery and base damage come from the fichas.
 // Pixel ranges, active windows and reactions are provisional for this prototype.
+import {COMBOS} from './combos.js';
 export const COMBAT = {
   hurtWidth: 100, hurtHeight: 240,
   fallDuration: .60, riseDuration: .55, stunDuration: 1.5,
@@ -20,3 +21,7 @@ export const MOVES = {
     block: { startup: .10, recovery: .10, prepareFrame: 1, activeFrame: 2, recoveryFrame: 3 },
   },
 };
+for(const id of ['kevin','felipe']){
+  MOVES[id].defensiveKick={...MOVES[id].kick,name:'Patada de rechazo',
+    damage:COMBOS.defensive.damage,startup:COMBOS.defensive.startup};
+}

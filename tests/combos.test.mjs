@@ -53,7 +53,25 @@ test('cancelaciones solo en recuperación confirmada y dentro de la ventana, nun
   f.stateTime=COMBOS.cancelWindowEnd;assert.equal(canCancelInto(f,'kick'),true);
   f.stateTime+=dt;assert.equal(canCancelInto(f,'kick'),false);
   f.stateTime=0;f.combo.confirmed=false;assert.equal(canCancelInto(f,'kick'),false);
-  f.combo.confirmed=true;assert.equal(canCancelInto(f,'punch'),false);assert.equal(canCancelInto(f,'super'),false);
+  f.combo.confirmed=true;assert.equal(canCancelInto(f,'punch'),true);assert.equal(canCancelInto(f,'super'),false);
+});
+test('la siguiente tecla se puede anticipar tras el impacto y se ejecuta al comenzar recuperación',()=>{
+  const f=new Fighter(CHARACTERS[0],500,1);f.beginAttack('punch');f.combo.confirmed=true;
+  f.state='attack-active';f.stateTime=0;
+  f.update(dt,input({kick:{pressed:true}}));
+  assert.equal(f.attackName,'punch');assert.equal(f.combo.queued,'kick');
+  for(let n=0;n<10&&f.state!=='attack-recovery';n++)f.update(dt,input());
+  assert.equal(f.state,'attack-recovery');
+  f.update(dt,input());
+  assert.equal(f.attackName,'kick');assert.equal(f.state,'attack-startup');assert.equal(f.combo.queued,undefined);
+});
+test('Felipe conserva los 0.25 s completos de ventana aunque su recuperación normal sea menor',()=>{
+  const f=new Fighter(CHARACTERS[1],500,1);f.beginAttack('punch');f.combo.confirmed=true;
+  f.state='attack-recovery';f.stateTime=0;
+  for(let n=0;n<14;n++)f.update(dt,input());
+  assert.equal(f.state,'attack-recovery');
+  f.update(dt,input({punch:{pressed:true}}));
+  assert.equal(f.attackName,'punch');assert.equal(f.state,'attack-startup');assert.equal(f.combo.step,1);
 });
 test('primer golpe bloqueado o fallado no inicia continuación ni da bonus',()=>{
   for(const blocked of [false,true]){
@@ -73,18 +91,16 @@ test('secuencia inválida, ventana expirada o daño recibido termina la cadena s
     for(let n=0;n<60&&s.a.state!=='attack-recovery';n++)s.m.update(dt,[input(),input()]);
     assert.equal(s.a.combo.confirmed,true);
     if(scenario==='invalid')s.a.update(dt,input({kick:{pressed:true}}));
-    if(scenario==='expire')for(let n=0;n<13;n++)s.a.update(dt,input());
+    if(scenario==='expire')for(let n=0;n<16;n++)s.a.update(dt,input());
     if(scenario==='damage')s.a.receiveHit(.15);
     assert.equal(s.a.combo,null);assert.equal(s.a.completedCombos,0);assert.equal(s.b.comboKnockdown,false);
   }
 });
-test('sin 25 antes del especial no se anticipa bonus ni se inventa un finalizador básico',()=>{
-  for(const id of ['kevin','felipe']){
-    const s=setup(id);s.a.energy=0;complete(s);
-    assert.equal(s.a.completedCombos,0);assert.equal(s.a.energySpent,0);
-    assert.equal(s.m.metrics.moves[s.index].special,undefined);assert.equal(s.b.comboKnockdown,false);
-    assert.equal(s.a.combo,null);
-  }
+test('sin 25 antes del especial no se anticipa bonus de la ruta exclusiva',()=>{
+  const s=setup('kevin');s.a.energy=0;complete(s);
+  assert.equal(s.a.completedCombos,0);assert.equal(s.a.energySpent,0);
+  assert.equal(s.m.metrics.moves[s.index].special,undefined);assert.equal(s.b.comboKnockdown,false);
+  assert.equal(s.a.combo,null);
 });
 test('finalizador bloqueado o fuera de alcance paga el especial sin bonus ni caída',()=>{
   for(const id of ['kevin','felipe'])for(const option of [{blockFinal:true},{missFinal:true}]){

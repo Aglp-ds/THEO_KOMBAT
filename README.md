@@ -66,14 +66,22 @@ No hay invulnerabilidad del super.
 
 Combos provisionales (pulsa y suelta cada tecla; no basta mantenerla):
 
-| Personaje | P1 | P2 |
+| Combo | P1 | P2 |
 |---|---|---|
-| Kevin | F → G → R | J → K → U |
-| Felipe | F → F → G → R | J → J → K → U |
+| Rápido, ambos | F → F → G | J → J → K |
+| De alcance, ambos | G → F → G | K → J → K |
+| Defensivo, ambos | bloquear con S → G | bloquear con ↓ → K |
+| Kevin exclusivo | F → G → R | J → K → U |
+| Felipe exclusivo | F → F → G → R | J → J → K → U |
 
-La siguiente pulsación debe entrar durante los primeros 0.18 s de recuperación
-del golpe conectado; el HUD muestra «COMBO» y la tecla válida. Especial requiere
-25 antes de activarse, sin anticipar el bonus. Fallo, guardia, interrupción,
+La siguiente pulsación puede anticiparse tras conectar el golpe, durante su fase
+activa; se ejecuta al comenzar la recuperación. También puede pulsarse durante
+los primeros 0.25 s de recuperación. El HUD muestra «COMBO» y la tecla válida
+desde el impacto confirmado. La patada defensiva se habilita durante 0.25 s
+tras bloquear, cuesta 15 y muestra «RECHAZO»; no genera energía ni bonus.
+En Felipe, F → F → G termina como rápido si no se pulsa R a tiempo; si se pulsa
+R con 25 de energía, continúa el exclusivo y solo este finalizador derriba.
+Especial requiere 25 antes de activarse, sin anticipar el bonus. Fallo, guardia, interrupción,
 secuencia incorrecta o ventana expirada cortan la cadena. El finalizador expulsa
 y derriba; hay protección hasta recuperar control y durante 0.20 s adicionales.
 En esquina, el empuje sobrante retrocede al atacante. [Reglas y pruebas](docs/COMBOS.md).

@@ -3,6 +3,7 @@ import { MATCH_RULES } from '../data/match.js';
 import { Fighter } from './fighter.js';
 import { resolvePositions } from './physics.js';
 import { resolveCombat } from './combat.js';
+import {resolvePendingCombos} from './combos.js';
 
 export class Match {
   constructor() { this.reset(); }
@@ -48,10 +49,15 @@ export class Match {
       this.metrics.hits[actor]++;this.metrics.damage[actor]+=damage;
       if(contact.blocked)this.metrics.blockedHits[actor]++;
       this.events.push({type:'hit',actor,target,character:contact.attacker.data.id,move:contact.attacker.attackName,blocked:contact.blocked,damage,x:contact.target.x,y:contact.target.y-160});
-      if(contact.comboOutcome==='finisher'){
+      if(contact.comboOutcome==='finisher'||contact.comboOutcome==='defensive'){
         this.metrics.combos[actor]++;
-        this.events.push({type:'combo',actor,x:contact.attacker.x,y:contact.attacker.y-285});
+        this.events.push({type:contact.comboOutcome==='defensive'?'defensive':'combo',actor,x:contact.attacker.x,y:contact.attacker.y-285});
       }
+    }
+    for(const {attacker} of resolvePendingCombos(this.fighters)){
+      const actor=this.fighters.indexOf(attacker);
+      this.metrics.combos[actor]++;
+      this.events.push({type:'combo',actor,x:attacker.x,y:attacker.y-285});
     }
     this.activeTime+=dt;this.remaining=Math.max(0,this.remaining-dt);
     if(this.remaining<1e-8) this.remaining=0;
@@ -70,6 +76,7 @@ export class Match {
     this.fighters.forEach((f,i)=>{
       f.y=MOVEMENT.ground;f.velocityY=0;
       f.comboKnockdown=false;f.wakeProtection=0;f.comboTravelStep=0;f.launchRemaining=0;f.pendingStun=false;
+      f.pendingComboFinish=null;f.defensiveWindow=0;f.defenseQueued=false;
       f.setState(winner===null?'draw':winner===i?'victory':'defeat');
     });
   }

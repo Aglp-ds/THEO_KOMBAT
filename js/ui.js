@@ -1,7 +1,7 @@
-import {energyCost} from './energy.js';
+import {canAfford,energyCost} from './energy.js';
 import {COMBOS} from '../data/combos.js';
 import {CONTROLS} from '../data/settings.js';
-import {canCancelInto} from './combos.js';
+import {canCancelInto,nextComboMoves} from './combos.js';
 
 export function createUI(root=document) {
   const find=id=>root.querySelector(`#${id}`);
@@ -25,8 +25,11 @@ export function createUI(root=document) {
         ui.energyText.textContent=`${fighter.energy.toFixed(1)} / ${stats.energy}`;
         const cost=energyCost(fighter,'special');
         ui.ready.textContent=fighter.energy>=stats.energy?'SUPER LISTO':fighter.energy>=cost?`ESPECIAL LISTO · ${cost}`:`ESPECIAL ${cost} · SUPER ${stats.energy}`;
-        const next=fighter.combo?COMBOS.routes[fighter.data.id][fighter.combo.step+1]:null;
-        if(next&&canCancelInto(fighter,next))ui.ready.textContent+=` · COMBO: ${CONTROLS[i][next].replace('Key','')}`;
+        const next=nextComboMoves(fighter).filter(name=>canCancelInto(fighter,name)||
+          (fighter.state==='attack-active'&&fighter.combo.confirmed&&canAfford(fighter,name)));
+        if(next.length)ui.ready.textContent+=` · COMBO: ${next.map(name=>CONTROLS[i][name].replace('Key','')).join('/')}`;
+        if(fighter.defensiveWindow>0&&canAfford(fighter,'defensiveKick'))
+          ui.ready.textContent+=` · RECHAZO: ${CONTROLS[i].kick.replace('Key','')}`;
       });
     },
   };

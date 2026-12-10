@@ -17,7 +17,7 @@ export function animationFrame(fighter, resultTime = null) {
   }
   if (fighter.state==='stunned') return {clip:clips.idle,frame:clips.idle.frames[0]};
   if (fighter.state.startsWith('attack-')) {
-    const clip=clips[fighter.attackName], move=MOVES[fighter.data.id][fighter.attackName];
+    const clip=clips[fighter.attackName==='defensiveKick'?'kick':fighter.attackName], move=MOVES[fighter.data.id][fighter.attackName];
     if (['special','super'].includes(fighter.attackName)) {
       let index;
       if (fighter.state==='attack-startup') {

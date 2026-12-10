@@ -35,7 +35,14 @@ export class Session {
     this.reset(characterIds,mode);this.match.start();
     this.pendingEvents=this.match.events.slice();
   }
-  pause() {this.controls.clear();this.computer.clear();this.clock.reset();this.pendingEvents=[];this.match.pause();}
+  pause() {
+    this.controls.clear();this.computer.clear();this.clock.reset();this.pendingEvents=[];
+    for(const fighter of this.match.fighters){
+      if(fighter.combo)delete fighter.combo.queued;
+      fighter.defenseQueued=false;
+    }
+    this.match.pause();
+  }
   resume() {this.controls.clear();this.computer.clear();this.clock.reset();this.match.resume();}
   advance(timestamp) {if(!this.match.paused) this.clock.advance(timestamp);}
   consumeEvents() {const events=this.pendingEvents;this.pendingEvents=[];return events;}

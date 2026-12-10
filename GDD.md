@@ -117,15 +117,20 @@ El bloqueo reduce un 75% adicional del daño restante, no elimina todo el daño.
 
 Cada ataque define nombre, ejecución, daño base, alcance, tiempo de ejecución, recuperación y animación. El especial consume 25 de la barra compartida, según la ampliación de energía aprobada el 9 de diciembre de 2026. Los tiempos de preparación, contacto y recuperación deben sincronizarse con las animaciones.
 
-Ampliación de combos del 9 de diciembre de 2026: se prueban las dos rutas propuestas
-en [Pendientes_sistema_de_combos.md](docs/Pendientes_sistema_de_combos.md), Kevin
-puño→patada→especial y Felipe puño→puño→patada→especial. Cancelación de recuperación
-solo tras conectar sin bloqueo, en ventana 0–0.18 s. Empuje intermedio 1%, final
-25% con transferencia inversa en esquina; caída 0.6 s, levantamiento 0.4 s y
-protección hasta actuar más 0.20 s. Finalizador sin otra cancelación y bonus +10
-una vez al conectar y derribar. Sin rutas básicas de derribo ni supers como
-finalizadores hasta que se autoricen. Son valores de prototipo, sin escalado de
-daño ni cambios de estadísticas. Detalles y pruebas: docs/COMBOS.md.
+Ampliación de combos: se mantienen las rutas exclusivas de prueba Kevin
+puño→patada→especial y Felipe puño→puño→patada→especial. El 10 de diciembre se
+autorizaron los tres combos universales del documento
+[Combos_definidos_THEO_KOMBAT.md](docs/Combos_definidos_THEO_KOMBAT.md):
+rápido (puño→puño→patada), de alcance (patada→puño→patada) y defensivo
+(bloqueo exitoso→patada de rechazo). La siguiente tecla puede anticiparse tras
+un impacto directo y la ventana de recuperación es 0–0.25 s. El rápido de Felipe
+comparte prefijo con su ruta exclusiva: se reserva el derribo de la patada hasta
+decidir si continúa con el especial. Empuje intermedio 1%, final ofensivo 25%
+y rechazo 30%, con transferencia inversa en esquina. Caída 0.6 s, levantamiento
+0.4 s y protección hasta actuar más 0.20 s. Finalizador sin nueva cancelación;
+bonus +10 solo para combos ofensivos completados, nunca para el rechazo. Supers
+fuera de combos. Valores de prototipo, sin escalado de daño ni cambios de
+estadísticas. Detalles y pruebas: docs/COMBOS.md.
 
 No hay ataques aéreos. El daño solo se aplica en la ventana activa, una vez por
 ejecución salvo multigolpe definido. Los hitstun/blockstun ordinarios se conservan:
@@ -141,7 +146,7 @@ conserva la recuperación normal y no da derribo ni bonus gratuitos.
 - El super solo se activa con la barra llena y la vacía al activarse, incluso si falla (fichas de Kevin y Felipe).
 - Especial cuesta 25 al iniciar, incluso si falla; no se activa sin fondos. Especial y super comparten barra, limitada a 0–200. Especial y super no dan energía al atacante al conectar. Fallar no recompensa.
 - Una recompensa por ejecución/objetivo. En supers multigolpe, el primer contacto válido concede al defensor +3 si bloquea o +2 si recibe directo, una sola vez aunque cambie su guardia después.
-- El bonus de combo completo es +10 al conectar finalizador y derribar. Integrado con las dos rutas provisionales aportadas posteriormente en Pendientes_sistema_de_combos.md; no se consideran fichas definitivas. No se anticipa ese bonus para pagar el especial.
+- El bonus de combo ofensivo completo es +10 al conectar finalizador y derribar. La patada de rechazo defensiva no lo recibe ni genera energía por su impacto. No se anticipa el bonus para pagar el especial.
 - Solo la recarga pasiva tarda 200 s desde cero; en una ronda de 99 s no basta para el super. Contactos válidos aceleran la carga. Métricas y pruebas en docs/ENERGIA.md.
 
 `Tiempo de recarga = energía máxima / energía por segundo`

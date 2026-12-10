@@ -3,7 +3,7 @@ import { COMBAT, MOVES } from '../data/combat.js';
 import {ENERGY} from '../data/energy.js';
 import {gainEnergy,canAfford,spendEnergy} from './energy.js';
 import {COMBOS} from '../data/combos.js';
-import {canCancelInto} from './combos.js';
+import {canCancelInto,nextComboMoves,comboRoutes} from './combos.js';
 
 export class Fighter {
   constructor(data, x, facing) {
@@ -17,6 +17,7 @@ export class Fighter {
     this.launchRemaining = 0; this.launchDirection = 1;
     this.combo=null;this.completedCombos=0;this.comboKnockdown=false;this.wakeProtection=0;
     this.comboTravelStep=0;this.comboSourceId=null;
+    this.pendingComboFinish=null;this.defensiveWindow=0;this.defenseQueued=false;
   }
   setState(state) {
     if (this.state === state) return;
@@ -30,6 +31,16 @@ export class Fighter {
     if(this.wakeProtection<1e-10)this.wakeProtection=0;
     gainEnergy(this,ENERGY.passiveRate*dt);
     this.stateTime += dt; this.animationTime += dt;
+    this.defensiveWindow=Math.max(0,this.defensiveWindow-dt);
+    if(this.defensiveWindow<1e-10)this.defensiveWindow=0;
+    if(this.defensiveWindow&&actions.kick?.pressed&&
+      ['block-active','block-stun','block-recovery','idle','walk'].includes(this.state))this.defenseQueued=true;
+    if(!this.defensiveWindow)this.defenseQueued=false;
+    if(this.defenseQueued&&this.state!=='block-stun'&&
+      ['block-active','block-recovery','idle','walk'].includes(this.state)&&canAfford(this,'defensiveKick')){
+      this.defenseQueued=false;this.defensiveWindow=0;
+      this.beginAttack('defensiveKick');return;
+    }
     if (this.state === 'falling') {
       const duration=this.comboKnockdown?COMBOS.fallDuration:COMBAT.fallDuration;
       const remainingTime = Math.max(dt, duration - (this.stateTime-dt));
@@ -64,8 +75,12 @@ export class Fighter {
     if (this.state.startsWith('attack-')) {
       const move=MOVES[this.data.id][this.attackName];
       const phase=this.state.slice(7);
+      if(phase==='active'&&this.combo?.confirmed&&!this.combo.completed){
+        const next=nextComboMoves(this).find(name=>actions[name]?.pressed);
+        if(next)this.combo.queued=next;
+      }
       if(phase==='recovery'&&this.combo){
-        const command=['super','special','punch','kick'].find(name=>actions[name]?.pressed);
+        const command=['super','special','punch','kick'].find(name=>actions[name]?.pressed) || this.combo.queued;
         if(command&&canCancelInto(this,command)){this.beginAttack(command,true);return;}
         if(command||this.stateTime>COMBOS.cancelWindowEnd+1e-10)this.combo=null;
       }
@@ -81,7 +96,9 @@ export class Fighter {
           this.travelled += Math.abs(this.x-previous);
         }
       }
-      if (this.stateTime+1e-10 >= move[phase]) {
+      const phaseDuration=phase==='recovery'&&this.combo?.confirmed&&!this.combo.completed
+        ?Math.max(move.recovery,COMBOS.cancelWindowEnd):move[phase];
+      if (this.stateTime+1e-10 >= phaseDuration) {
         this.setState(phase==='startup' ? 'attack-active' : phase==='active' ? 'attack-recovery' : 'idle');
       }
       return;
@@ -135,19 +152,26 @@ export class Fighter {
   }
   beginAttack(name,continuation=false) {
     if(!spendEnergy(this,name))return false;
-    if(continuation&&this.combo){this.combo.step++;this.combo.confirmed=false;}
-    else this.combo=name===COMBOS.routes[this.data.id][0]?{step:0,targetId:null,confirmed:false,completed:false}:null;
+    if(continuation&&this.combo){
+      this.combo.candidates=comboRoutes(this).filter(route=>route.moves[this.combo.step+1]===name).map(route=>route.id);
+      this.combo.step++;this.combo.confirmed=false;this.combo.pendingFinish=false;delete this.combo.queued;
+      this.pendingComboFinish=null;
+    }else{
+      const candidates=COMBOS.offensive[this.data.id].filter(route=>route.moves[0]===name).map(route=>route.id);
+      this.combo=candidates.length?{step:0,targetId:null,confirmed:false,completed:false,candidates}:null;
+    }
     this.attackName=name;this.attackFacing=this.facing;
     this.hitTargets.clear();this.hitTimes.clear();this.energyTargets.clear();
     this.hitIndex=0;this.travelled=0;this.setState('attack-startup');return true;
   }
-  launchCombo(sourceId,direction) {
+  launchCombo(sourceId,direction,push=COMBOS.finisherPush) {
     this.comboKnockdown=true;this.comboSourceId=sourceId;this.comboTravelStep=0;
     this.y=MOVEMENT.ground;this.velocityY=0;this.pendingStun=false;
-    this.launchDirection=direction;this.launchRemaining=COMBOS.finisherPush*(MOVEMENT.right-MOVEMENT.left);
+    this.launchDirection=direction;this.launchRemaining=push*(MOVEMENT.right-MOVEMENT.left);
     this.setState('falling');
   }
   receiveBlock(duration) {
+    this.defensiveWindow=COMBOS.defensive.window;this.defenseQueued=false;
     if (this.state === 'block-stun') return; // Consecutive contacts do not extend guard lock.
     this.blockDuration=duration;
     this.setState('block-stun');

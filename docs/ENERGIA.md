@@ -51,6 +51,12 @@ termina con recuperación normal, sin especial, caída ni +10 gratuitos. Los eje
 de balance del documento de energía no se convierten en rutas adicionales.
 Ventanas, controles, protección y pruebas en [COMBOS.md](COMBOS.md).
 
+**Actualización posterior, 10 de diciembre:** el usuario autorizó los combos
+universales del [documento definido](Combos_definidos_THEO_KOMBAT.md). Rápido y
+alcance son ahora rutas básicas con derribo y +10 al completarse. El rechazo
+defensivo cuesta 15, no genera energía por su patada y no recibe ese bonus. La
+regla anterior sobre ausencia de rutas básicas describe solo la entrega previa.
+
 ## Medición de frecuencia anterior a la integración de combos
 
 `node tools/balance.mjs 60` genera [datos reproducibles](BALANCE-ENERGIA.json).
