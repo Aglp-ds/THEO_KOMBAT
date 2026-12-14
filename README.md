@@ -1,5 +1,7 @@
 # THEO KOMBAT
 
+[Cambios, decisiones y pruebas del combate · 14 de diciembre de 2026](docs/CAMBIOS-COMBATE-2026-12-14.md)
+
 v0.1.0 — Primera demo jugable local, en HTML, CSS, JavaScript con módulos ES y Canvas 2D.
 Kevin y Felipe pueden caminar, saltar, atacar, bloquear y usar especiales y supers.
 El ajuste local de presión añade empuje por impacto y bloqueo, retroceso del
