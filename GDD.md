@@ -186,11 +186,15 @@ Propuesta: iniciar cada partida con energía cero, limitar la recarga a la capac
 
 ## 6. Luchadores iniciales
 
-### 6.1 Estadísticas de las fichas
+### 6.1 Estadísticas vigentes
+
+El [ajuste de balance aprobado](docs/BALANCE-KEVIN-FELIPE.md) sustituye la vida
+original de las fichas (1500 y 1000). La CPU de Felipe reduce sus intervalos de
+decisión un 10 %. El cambio de ritmo solo se aplica al control por computadora.
 
 | Estadística | Kevin | Felipe |
 |---|---:|---:|
-| Vida máxima | 1500 | 1000 |
+| Vida máxima | 1425 | 1075 |
 | Daño | 85 | 65 |
 | Defensa | 80 | 35 |
 | Energía máxima | 200 | 200 |
@@ -297,7 +301,7 @@ El desarrollo se hará por versiones. No incorporar sistemas fuera del alcance s
 - Comprobar que no se atraviesen los límites, que los estados se recuperen tras ataques fallidos y que el reinicio restablezca toda la partida.
 - Verificar que el daño y movimiento no dependan de la tasa de renderizado y que la pérdida de foco no deje teclas atascadas.
 
-Riesgo de balance: la vida efectiva de Kevin ante daño sin bloquear es 1500 / 0.60 = 2500; la de Felipe es 1000 / 0.825 ≈ 1212.12. La velocidad de Felipe puede compensarlo, pero no debe asumirse sin probar. Medir duración de enfrentamientos, porcentaje de victorias, frecuencia de bloqueo, uso del super y castigo de ataques fallidos. No alterar estadísticas automáticamente.
+La vida efectiva de Kevin ante daño sin bloquear es 1425 / 0.60 = 2375 y la de Felipe es 1075 / 0.825 ≈ 1303.03. Medir duración de enfrentamientos, porcentaje de victorias, frecuencia de bloqueo, uso del super y castigo de ataques fallidos. No alterar estadísticas automáticamente.
 
 ## 12. Registro de decisiones pendientes
 

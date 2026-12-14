@@ -16,7 +16,7 @@ export class ComputerPlayer {
     this.clear();
   }
   clear(){
-    this.wait=AI.reaction;this.plan=neutral();
+    this.wait=AI.reaction;this.opening=true;this.plan=neutral();
     this.lastMove=null;this.repeats=0;this.memory=0;this.inStartup=false;
   }
   // Observe each visible startup once, even when it spans several decisions.
@@ -36,11 +36,17 @@ export class ComputerPlayer {
   sample(dt,match) {
     if(match.phase!=='active'||match.paused){this.clear();return neutral();}
     const [opponent,self]=match.fighters;
+    const scale=AI.decisionIntervalScale[self.data.id];
+    if(this.opening){
+      this.wait=AI.reaction*scale;
+      this.opening=false;
+    }
     const alert=this.observe(dt,opponent);
     for(const action of Object.values(this.plan))action.pressed=false;
     this.wait-=dt;
     if(this.wait>1e-10)return this.plan;
-    this.wait=alert?AI.alertReaction+this.random()*AI.alertJitter:AI.reaction+this.random()*AI.jitter;
+    const interval=alert?AI.alertReaction+this.random()*AI.alertJitter:AI.reaction+this.random()*AI.jitter;
+    this.wait=interval*scale;
     this.plan=neutral();
     const distance=Math.abs(opponent.x-self.x),direction=opponent.x>self.x?'right':'left';
     if(comboProtected(opponent)){

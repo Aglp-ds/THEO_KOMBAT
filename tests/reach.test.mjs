@@ -52,7 +52,7 @@ test('Kevin puede bloquear patada cercana de Felipe y responder con puño durant
     }
     if(counter)break;
   }
-  assert.equal(hit,true);assert.equal(counter,true);assert.ok(felipe.health<1000);
+  assert.equal(hit,true);assert.equal(counter,true);assert.ok(felipe.health<felipe.data.stats.health);
 });
 
 // Record both axes so tall and wide canvases use the same physical scale.

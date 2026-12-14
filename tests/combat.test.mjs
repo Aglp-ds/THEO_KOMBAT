@@ -40,10 +40,10 @@ test('patadas usan daño base y permiten nueva ejecución tras recuperación',()
   }
 });
 test('fuera de alcance, detrás y sin ventana activa no hay daño; fallo recupera',()=>{
-  const fs=pair(); fs[1].x=1000; attack(fs,0); assert.equal(fs[1].health,1000); assert.equal(fs[0].state,'idle');
+  const fs=pair(); fs[1].x=1000; attack(fs,0); assert.equal(fs[1].health,fs[1].data.stats.health); assert.equal(fs[0].state,'idle');
   fs[0].state='attack-active'; fs[0].attackFacing=-1; fs[0].hitTargets.clear(); fs[1].x=624;
-  resolveCombat(fs); assert.equal(fs[1].health,1000);
-  fs[0].state='attack-recovery'; assert.equal(hitbox(fs[0]),null); resolveCombat(fs); assert.equal(fs[1].health,1000);
+  resolveCombat(fs); assert.equal(fs[1].health,fs[1].data.stats.health);
+  fs[0].state='attack-recovery'; assert.equal(hitbox(fs[0]),null); resolveCombat(fs); assert.equal(fs[1].health,fs[1].data.stats.health);
 });
 test('bloqueo: preparación vulnerable, activo sostenido, recuperación; no ataca bloqueando',()=>{
   const fs=pair(), f=fs[1]; f.update(dt,input({block:{held:true}})); assert.equal(f.state,'block-startup');
@@ -56,7 +56,7 @@ test('bloqueo: preparación vulnerable, activo sostenido, recuperación; no atac
   for(let i=0;i<6;i++) f.update(dt,input({kick:{pressed:true}})); assert.equal(f.state,'idle');
   f.state='block-startup'; f.stateTime=0;
   fs[0].state='attack-active'; fs[0].attackName='punch'; resolveCombat(fs);
-  assert.equal(f.health,934); assert.equal(f.state,'damage');
+  assert.equal(f.health,f.data.stats.health-66); assert.equal(f.state,'damage');
 });
 test('ataque no cancela con salto, bloqueo u otro ataque; sin ataques aéreos',()=>{
   const f=pair()[0]; f.update(dt,input({punch:{pressed:true}}));
@@ -69,9 +69,9 @@ test('contactos simultáneos intercambian golpes sin depender del orden del arra
   for(const reverse of [false,true]) {
     const fs=pair(); fs.forEach(f=>{f.state='attack-active';f.attackName='punch';});
     resolveCombat(reverse?[...fs].reverse():fs);
-    assert.equal(fs[0].health,1467); assert.equal(fs[1].health,934);
+    assert.equal(fs[0].health,fs[0].data.stats.health-33); assert.equal(fs[1].health,fs[1].data.stats.health-66);
     assert.equal(fs[0].state,'damage'); assert.equal(fs[1].state,'damage');
-    resolveCombat(fs); assert.equal(fs[0].health,1467);
+    resolveCombat(fs); assert.equal(fs[0].health,fs[0].data.stats.health-33);
   }
 });
 test('Bebote imparable se detiene antes de calcular la reacción a un puño simultáneo',()=>{
@@ -107,13 +107,13 @@ test('daño interrumpe, conserva recuperación comprometida y respeta suelo en e
 test('vida no negativa; salto fuera del rectángulo de contacto esquiva',()=>{
   const fs=pair(); fs[1].health=1; attack(fs,0); assert.equal(fs[1].health,0);
   const airborne=pair(); airborne[0].state='attack-active'; airborne[0].attackName='punch'; airborne[1].y=200;
-  resolveCombat(airborne); assert.equal(airborne[1].health,1000);
+  resolveCombat(airborne); assert.equal(airborne[1].health,airborne[1].data.stats.health);
 });
 test('combate produce el mismo daño a 30, 60 y 144 FPS',()=>{
   for(const fps of [30,60,144]) {
     const fs=pair(); let ticks=0;
     const clock=new FixedClock(()=>{step(fs,[input({punch:{pressed:ticks++===0}}),input()]);});
     for(let i=0;i<=fps*2;i++) clock.advance(i*1000/fps);
-    assert.equal(fs[1].health,934); assert.equal(fs[0].state,'idle'); assert.equal(ticks,120);
+    assert.equal(fs[1].health,fs[1].data.stats.health-66); assert.equal(fs[0].state,'idle'); assert.equal(ticks,120);
   }
 });

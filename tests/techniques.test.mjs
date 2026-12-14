@@ -72,7 +72,7 @@ test('el impulso respeta cuerpos y bordes y un golpe puede interrumpirlo',()=>{
   assert.equal(kevin.state,'dash');
   for(let i=0;i<4;i++)step();
   assert.equal(kevin.state,'damage');
-  assert.equal(kevin.health,1467);
+  assert.equal(kevin.health,kevin.data.stats.health-33);
   assert.equal(felipe.x,624);
   assert.ok(felipe.x-kevin.x>=2*MOVEMENT.pushRadius);
   const wall=duel();

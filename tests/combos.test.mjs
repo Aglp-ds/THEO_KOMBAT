@@ -112,7 +112,7 @@ test('una patada inválida tras el primer puño de Felipe corta la ruta incluso 
     }
     assert.deepEqual(m.metrics.moves[index],{punch:1});
     assert.equal(a.completedCombos,0);
-    assert.equal(b.health,1467);
+    assert.equal(b.health,b.data.stats.health-33);
   }
 });
 test('sin 25 antes del especial no se anticipa bonus de la ruta exclusiva',()=>{

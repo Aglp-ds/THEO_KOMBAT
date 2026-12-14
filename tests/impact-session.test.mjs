@@ -24,7 +24,7 @@ test('impacto congela tres pasos, conserva una pulsación de combo y emite un so
   const {session,a,b,step,tap}=duel();
   tap('KeyF');
   for(let i=0;i<12;i++)step();
-  assert.equal(b.health,934);
+  assert.equal(b.health,b.data.stats.health-66);
   assert.equal(session.consumeEvents().filter(e=>e.type==='hit').length,1);
   const frozen=JSON.stringify(session.match);
   tap('KeyG');
@@ -34,7 +34,7 @@ test('impacto congela tres pasos, conserva una pulsación de combo y emite un so
   for(let i=0;i<5;i++)step();
   assert.equal(a.attackName,'kick');
   assert.equal(a.state,'attack-startup');
-  assert.equal(b.health,934);
+  assert.equal(b.health,b.data.stats.health-66);
 });
 
 test('pausa limpia doble toque, revancha limpia impacto y ambas barras',()=>{

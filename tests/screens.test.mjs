@@ -25,11 +25,11 @@ test('selección rechaza personajes inválidos o ya elegidos sin cambiar el turn
 });
 test('revancha mantiene personajes intercambiados y restaura sus estadísticas',()=>{
   const s=new Session(new EventTarget());s.start(['felipe','kevin']);
-  assert.equal(s.match.fighters[0].data.id,'felipe');assert.equal(s.match.fighters[0].health,1000);
-  assert.equal(s.match.fighters[1].data.id,'kevin');assert.equal(s.match.fighters[1].health,1500);
+  assert.equal(s.match.fighters[0].data.id,'felipe');assert.equal(s.match.fighters[0].health,1075);
+  assert.equal(s.match.fighters[1].data.id,'kevin');assert.equal(s.match.fighters[1].health,1425);
   s.match.fighters[0].health=0;s.match.fighters[1].energy=200;s.start();
   assert.deepEqual(s.match.fighters.map(f=>f.data.id),['felipe','kevin']);
-  assert.equal(s.match.fighters[0].health,1000);assert.equal(s.match.fighters[1].energy,0);
+  assert.equal(s.match.fighters[0].health,1075);assert.equal(s.match.fighters[1].energy,0);
   s.reset();assert.equal(s.match.phase,'ready');assert.equal(s.pendingEvents.length,0);assert.equal(s.clock.previous,null);
 });
 test('Match rechaza selecciones inválidas antes de modificar la partida',()=>{

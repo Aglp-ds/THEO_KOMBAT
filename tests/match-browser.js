@@ -52,7 +52,7 @@ try {
   tick(180);s.match.fighters[0].health=1000;s.match.fighters[1].health=800;s.match.remaining=1/60;
   tick(1);display();assert(s.match.result?.winner===1&&s.match.result.reason==='time','Porcentaje al agotarse tiempo');
   assert(root.querySelector('#timer').textContent==='00','HUD tiempo');
-  assert(root.querySelector('#health-1').max===1500&&root.querySelector('#health-2').max===1000,'HUD proporcional');
+  assert(root.querySelector('#health-1').max===1425&&root.querySelector('#health-2').max===1075,'HUD proporcional');
   assert(root.querySelector('#health-1').value===1000&&root.querySelector('#health-2').value===800,'HUD valores');
   document.querySelector('#test-result').textContent='APROBADO · 27 imágenes · inicio · HUD · dos jugadores · pausa · KO · revancha limpia · victoria Felipe por porcentaje de vida.';
   root.querySelector('#diagnostics').textContent='Prueba determinista de navegador completada. La partida principal mantiene tiempos normales.';

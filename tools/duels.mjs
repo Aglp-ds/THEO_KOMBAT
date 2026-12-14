@@ -2,14 +2,17 @@
 import {Match} from '../js/match.js';
 import {ComputerPlayer} from '../js/ai.js';
 
+// Reproduce the 600-round validation sample used for the health adjustment.
+const validation=process.argv.includes('--balance');
 const totals={rounds:0,withSuper:0,bothUsedSuper:0,perfectBlocks:0,draws:0,
   wins:{kevin:0,felipe:0},supers:{kevin:0,felipe:0}};
 for(const ids of [['kevin','felipe'],['felipe','kevin']]){
-  for(let seed=1;seed<=50;seed++){
+  for(let seed=validation?1001:1;seed<=(validation?1300:50);seed++){
     const match=new Match();
     match.reset(ids);
     match.phase='active';
-    const first=new ComputerPlayer(seed*151),second=new ComputerPlayer(seed*743);
+    const first=new ComputerPlayer(validation?Math.imul(seed,0x9e3779b9):seed*151);
+    const second=new ComputerPlayer(validation?Math.imul(seed,0x5bd1e995)+157:seed*743);
     const reversed={phase:'active',fighters:[...match.fighters].reverse()};
     const dt=1/60;
     while(match.phase==='active'){

@@ -44,28 +44,28 @@ test('Impacto sísmico: daño único y empuje directo o bloqueado',()=>{
     const fs=pair(), origin=fs[1].x;
     start(fs,0,'special',guard);
     const contacts=run(fs,100,fs.map((_,i)=>input(guard&&i===1?{block:{held:true}}:{})));
-    assert.equal(contacts.length,1); assert.equal(fs[1].health,1000-(guard?30.9375:123.75));
+    assert.equal(contacts.length,1); assert.equal(fs[1].health,fs[1].data.stats.health-(guard?30.9375:123.75));
     assert.ok(Math.abs(fs[1].x-origin-(guard?.045:.06)*(M.right-M.left))<1e-8); assert.equal(fs[0].state,'idle');
   }
 });
 test('Impacto sísmico se evita con cualquier altura positiva; fallo conserva recuperación',()=>{
   const fs=pair(); start(fs,0,'special');
   run(fs,24); fs[1].y=M.ground-1; fs[1].state='jump'; fs[1].velocityY=-400;
-  const contacts=run(fs,18); assert.equal(contacts.length,0); assert.equal(fs[1].health,1000);
+  const contacts=run(fs,18); assert.equal(contacts.length,0); assert.equal(fs[1].health,fs[1].data.stats.health);
   assert.equal(fs[0].state,'attack-recovery'); run(fs,60); assert.equal(fs[0].state,'idle');
 });
 test('Cabeza caliente: daño y empuje según resultado, sin aturdimiento extra',()=>{
   for(const guard of [false,true]) {
     const fs=pair(), x=fs[0].x; start(fs,1,'special',guard);
     const contacts=run(fs,90,fs.map((_,i)=>input(guard&&i===0?{block:{held:true}}:{})));
-    assert.equal(contacts.length,1); assert.equal(fs[0].health,1500-(guard?18.75:75));
+    assert.equal(contacts.length,1); assert.equal(fs[0].health,fs[0].data.stats.health-(guard?18.75:75));
     assert.ok(Math.abs(fs[0].x-x+(guard?.045:.06)*(M.right-M.left))<1e-8); assert.equal(fs[0].pendingStun,false);
   }
 });
 test('Bebote imparable: detiene contacto, caída → levantamiento → stun 1.5 s',()=>{
   const fs=pair(), a=fs[0], b=fs[1], origin=b.x; a.superMeter=200; start(fs,0,'super');
   let events=[]; for(let i=0;i<60 && b.state!=='falling';i++) events.push(...step(fs));
-  assert.equal(events.length,1); assert.equal(b.health,711.25); assert.equal(a.state,'attack-recovery');
+  assert.equal(events.length,1); assert.equal(b.health,b.data.stats.health-288.75); assert.equal(a.state,'attack-recovery');
   const stopped=a.x; run(fs,10); assert.equal(a.x,stopped);
   while(b.state==='falling') step(fs);
   assert.equal(b.state,'rising'); assert.ok(b.x-origin<=.35*(M.right-M.left)+1e-8);
@@ -79,13 +79,13 @@ test('Bebote imparable: detiene contacto, caída → levantamiento → stun 1.5 
 test('Bebote bloqueado: un daño reducido, ninguna expulsión ni stun',()=>{
   const fs=pair(); fs[0].superMeter=200; const x=fs[1].x; start(fs,0,'super',true);
   const events=run(fs,150,[input(),input({block:{held:true}})]);
-  assert.equal(events.length,1); assert.equal(fs[1].health,1000-damageAfterDefense(350,35,true));
+  assert.equal(events.length,1); assert.equal(fs[1].health,fs[1].data.stats.health-damageAfterDefense(350,35,true));
   assert.equal(fs[1].x,x); assert.equal(fs[1].pendingStun,false); assert.equal(fs[1].state,'block-active');
 });
 test('Bebote se evita saltando por encima de su hitbox',()=>{
   const fs=pair(), a=fs[0], b=fs[1]; a.attackName='super';a.state='attack-active';
   b.state='jump';b.y=M.ground-240;
-  assert.equal(resolveCombat(fs).length,0); assert.equal(b.health,1000);
+  assert.equal(resolveCombat(fs).length,0); assert.equal(b.health,b.data.stats.health);
   assert.equal(b.pendingStun,false); assert.equal(a.state,'attack-active');
 });
 test('Huracán: cuatro golpes máximo, separados 0.20 s; último empuja solo directo',()=>{
@@ -98,7 +98,7 @@ test('Huracán: cuatro golpes máximo, separados 0.20 s; último empuja solo dir
     }
     assert.deepEqual(indices,[0,1,2,3]);
     assert.deepEqual(times.slice(1).map((t,i)=>t-times[i]),[12,12,12]);
-    assert.equal(fs[0].health,1500-4*damageAfterDefense(75,80,guard));
+    assert.equal(fs[0].health,fs[0].data.stats.health-4*damageAfterDefense(75,80,guard));
     assert.equal(fs[0].x,x-(guard?0:35)); assert.equal(fs[1].state,'idle');
   }
 });
@@ -144,7 +144,7 @@ test('carga y multigolpe independientes del render; pausa no recarga ni avanza',
     const fs=pair(); fs[1].superMeter=200; start(fs,1,'super',true);
     const clock=new FixedClock(()=>step(fs,[input({block:{held:true}}),input()]));
     for(let i=0;i<=fps*2;i++) clock.advance(i*1000/fps);
-    assert.equal(fs[0].health,1455); assert.ok(Math.abs(fs[1].superMeter-2)<1e-8);
+    assert.equal(fs[0].health,fs[0].data.stats.health-45); assert.ok(Math.abs(fs[1].superMeter-2)<1e-8);
     const energy=fs[1].superMeter; clock.reset(); clock.advance(600000); assert.equal(fs[1].superMeter,energy);
   }
 });

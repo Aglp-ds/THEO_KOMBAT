@@ -13,7 +13,7 @@ Revancha conserva modo y personajes. Volver a modos detiene la CPU y limpia
 sesión, energía, tiempo, entradas y efectos; pausa/reanudación limpian su plan.
 
 Una dificultad inicial, aún por ajustar con partidas humanas. `data/ai.js` define
-un intervalo habitual de 0.22–0.32 s entre decisiones, bloqueo del 45%, salto
+un intervalo habitual de 0.22–0.32 s para Kevin y 0.198–0.288 s para Felipe, bloqueo del 45%, salto
 del 6% al acercarse desde lejos y uso de super del 55% por decisión elegible.
 Hay vacilaciones ofensivas del 15%. Estas probabilidades dependen de la situación.
 
@@ -28,7 +28,9 @@ El luchador valida estados, coste, preparación y recuperación. La CPU no tiene
 invulnerabilidad ni bonos. El especial terrestre respeta la altura del rival.
 
 Al observar tres preparaciones consecutivas del mismo ataque, con menos de
-1.5 s entre ellas, la CPU acelera sus siguientes decisiones a 0.10–0.15 s.
+1.5 s entre ellas, la CPU acelera sus siguientes decisiones a 0.10–0.15 s
+para Kevin y 0.09–0.135 s para Felipe. El [ajuste de balance](BALANCE-KEVIN-FELIPE.md)
+también se aplica a la espera inicial de Felipe.
 Intenta bloquear el 80% de las amenazas cercanas y usar rechazo el 85% de las
 oportunidades si llega y tiene fondos. Aprovecha el alcance de sus ataques
 para responder sin seguir acercándose. Puede lanzar un especial rápido durante
@@ -53,12 +55,12 @@ retirarse. Ver COMBOS.md; no se añaden dificultades nuevas.
 node --test --test-reporter=dot tests/*.test.mjs
 ```
 
-Ejecutar `node --test tests/ai.test.mjs` para las 11 pruebas de CPU.
+Ejecutar `node --test tests/ai.test.mjs` para comprobar la CPU y sus intervalos.
 
 La regresión de presión simula P1 inmóvil con un puño cada 15 pasos de combate
 (4 pulsaciones/s), con 40 semillas por personaje calculadas mediante
 `Math.imul(i, 0x9e3779b9) >>> 0` para `i` de 1 a 40. Antes de la adaptación y el
-cambio de medidor, P1 ganó las 40 rondas con cada personaje. Con ambos cambios,
+cambio de medidor, P1 ganó las 40 rondas con cada personaje. Con ambos cambios, antes del ajuste de vida,
 P1 ganó 17 de 40 con Kevin y 0 de 40 con Felipe. Estos resultados describen
 una estrategia fija. La diferencia entre personajes merece pruebas humanas.
 

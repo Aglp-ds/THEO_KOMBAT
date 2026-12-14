@@ -43,9 +43,9 @@ try {
       document.querySelector('canvas:last-child').id='hurricane';
     }
   }
-  assert(count===4 && fs[0].health===1320,'Cuatro impactos de Huracán');
+  assert(count===4 && fs[0].health===fs[0].data.stats.health-180,'Cuatro impactos de Huracán');
   fs=pair();fs[1].energy=25;step(fs,[input(),input({special:{pressed:true}})]);
   for(let i=0;i<90;i++)step(fs);
-  assert(fs[0].health===1425 && fs[0].pendingStun===false,'Cabeza caliente sin aturdimiento');
+  assert(fs[0].health===fs[0].data.stats.health-75 && fs[0].pendingStun===false,'Cabeza caliente sin aturdimiento');
   document.querySelector('#result').textContent='APROBADO · 27 imágenes · energía pasiva 1/s · especial 25 · super 200 · 4 habilidades · caída/levantamiento/aturdimiento · Huracán 4 impactos. Ver pruebas Node para cobertura completa.';
 } catch(error) { document.querySelector('#result').textContent=`ERROR: ${error.message}`;console.error(error); }

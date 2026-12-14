@@ -125,7 +125,7 @@ Implementar únicamente la fase solicitada. No adelantar IA, red, cuentas, selec
   - Impacto sísmico esquivable por salto, con empuje de 4.5% al bloquear.
   - No atravesar bordes ni cuerpos en suelo; recuperar estados tras fallo; reiniciar vida, energía, tiempo, estados, entradas y registros de impactos.
   - Comparar simulación con distintas tasas de renderizado; evitar daño dependiente del FPS.
-- Registrar limitaciones y riesgos de balance sin modificar valores automáticamente. Kevin tiene vida efectiva 2500 frente a aproximadamente 1212.12 de Felipe sin bloqueo, con las estadísticas actuales.
+- Registrar limitaciones y riesgos de balance sin modificar valores automáticamente. Tras el ajuste aprobado, Kevin tiene vida efectiva 2375 frente a aproximadamente 1303.03 de Felipe sin bloqueo. Ver docs/BALANCE-KEVIN-FELIPE.md.
 
 ## 9. Flujo de trabajo y entrega
 

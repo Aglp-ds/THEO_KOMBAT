@@ -44,6 +44,26 @@ test('CPU no solicita super sin energía ni ataca en daño/caída/aturdimiento',
     m.fighters[1].state=state;cpu.clear();assert.ok(Object.values(cpu.sample(.3,m)).every(a=>!a.held&&!a.pressed));
   }
 });
+test('solo Felipe CPU acorta 10% los intervalos normales y de alerta',()=>{
+  for(const [id,scale] of [['kevin',1],['felipe',.9]]){
+    const m=new Match();
+    m.reset([id==='kevin'?'felipe':'kevin',id]);
+    m.phase='active';
+    const cpu=new ComputerPlayer(42);
+    cpu.random=()=>.5;
+    cpu.sample(dt,m);
+    assert.ok(Math.abs(cpu.wait-(.22*scale-dt))<1e-10);
+    cpu.sample(.3,m);
+    assert.ok(Math.abs(cpu.wait-.27*scale)<1e-10);
+    const rival=m.fighters[0];
+    rival.attackName='punch';
+    for(let i=0;i<3;i++){
+      rival.state='idle';cpu.sample(dt,m);
+      rival.state='attack-startup';cpu.sample(.3,m);
+    }
+    assert.ok(Math.abs(cpu.wait-.125*scale)<1e-10);
+  }
+});
 test('revancha normal sortea otra semilla y una semilla explícita reproduce el plan',t=>{
   const values=[.25,.75];
   t.mock.method(Math,'random',()=>values.shift());

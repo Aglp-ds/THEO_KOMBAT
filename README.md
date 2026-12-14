@@ -1,5 +1,7 @@
 # THEO KOMBAT
 
+[Balance actual de Kevin y Felipe · valores, decisiones y 600 duelos](docs/BALANCE-KEVIN-FELIPE.md)
+
 [Cambios, decisiones y pruebas del combate · 14 de diciembre de 2026](docs/CAMBIOS-COMBATE-2026-12-14.md)
 
 v0.1.0 — Primera demo jugable local, en HTML, CSS, JavaScript con módulos ES y Canvas 2D.
@@ -110,7 +112,7 @@ queda plegado, con colisiones y estados accesibles al desplegarlo.
 El menú inicial muestra THEO KOMBAT y «Jugar». «Jugar solo» permite elegir tu
 personaje como P1 y asigna al otro a la computadora. Usa A/D, W, F/G, S y R/T;
 el teclado de P2 no controla a la CPU. Dificultad única inicial, con decisiones
-cada 0.22–0.32 s. Si detecta tres ataques repetidos, reacciona más rápido y
+cada 0.22–0.32 s para Kevin y 0.198–0.288 s para Felipe. Si detecta tres ataques repetidos, reacciona más rápido y
 busca contraatacar desde su alcance. La revancha varía sus decisiones y conserva
 el modo y los personajes. [Reglas y pruebas de CPU](docs/SOLO.md).
 
@@ -129,10 +131,12 @@ selección vuelve a sortear el primer turno. [Detalle y pruebas](docs/SCREENS.md
 ```sh
 node --test tests/*.test.mjs
 node tools/duels.mjs
+node tools/duels.mjs --balance
 ```
 
-El segundo comando simula 100 rondas entre CPU con semillas fijas y ambos órdenes
-de selección. Cuenta supers, bloqueos perfectos y victorias sin pausas visuales.
+El segundo comando simula 100 rondas entre CPU. El tercero reproduce la muestra
+de balance de 600 rondas. Ambos usan semillas fijas y los dos órdenes de selección.
+Se cuentan supers, bloqueos perfectos y victorias sin pausas visuales.
 También puedes usar `npm test` sin instalar paquetes. La suite cubre el intercambio
 simultáneo del super de Kevin con el puño de Felipe en ambos órdenes de selección,
 las entradas inválidas de combo, las rutas de CPU, los atajos del navegador y el
@@ -157,7 +161,7 @@ Pruebas anteriores de habilidades:
 con la simulación acelerada solo en esa página, sin alterar el juego principal.
 Balance reproducible: `node tools/balance.mjs`. Las 28 secuencias se repiten iguales
 a 30/60/144 FPS. [Mediciones](docs/BALANCE-v0.1.0.md): Kevin gana 24/28 y Felipe 4/28;
-no son jugadores humanos ni demuestran equilibrio. No se modificaron estadísticas.
+son guiones fijos distintos de los duelos entre CPU. Falta validar el equilibrio con jugadores.
 Historial de combate básico: [docs/TESTS-v0.0.3.md](docs/TESTS-v0.0.3.md). Personajes:
 [docs/TESTS-v0.0.2.md](docs/TESTS-v0.0.2.md). Historial de la base técnica:
 [docs/TESTS-v0.0.1.md](docs/TESTS-v0.0.1.md).

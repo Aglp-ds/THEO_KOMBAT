@@ -17,7 +17,7 @@ test('eventos y métricas registran una ejecución/impacto; sin duplicar en rend
     hits+=m.events.filter(e=>e.type==='hit').length;attacks+=m.events.filter(e=>e.type==='attack').length;
   }
   assert.equal(hits,1);assert.equal(attacks,1);assert.equal(m.metrics.hits[0],1);assert.equal(m.metrics.damage[0],66);
-  assert.equal(m.metrics.moves[0].punch,1);assert.equal(m.fighters[1].health,934);
+  assert.equal(m.metrics.moves[0].punch,1);assert.equal(m.fighters[1].health,m.fighters[1].data.stats.health-66);
 });
 test('cola de eventos se consume una vez, limitada; pausa y revancha descartan residuos',()=>{
   const s=new Session(new EventTarget());s.start();assert.equal(s.consumeEvents()[0].type,'countdown');assert.equal(s.consumeEvents().length,0);
@@ -68,7 +68,7 @@ test('100 revanchas no arrastran vida, efectos lógicos, métricas, resultados o
   const s=new Session(new EventTarget());
   for(let i=0;i<100;i++) {
     s.start();s.match.phase='active';s.match.fighters[1].health=0;s.match.finish('ko',0);
-    s.pendingEvents.push({type:'hit'});s.start();assert.equal(s.match.fighters[1].health,1000);
+    s.pendingEvents.push({type:'hit'});s.start();assert.equal(s.match.fighters[1].health,s.match.fighters[1].data.stats.health);
     assert.equal(s.match.fighters[0].energy,0);assert.equal(s.match.result,null);assert.equal(s.controls.held.size,0);
     assert.equal(s.match.metrics.ticks,0);assert.deepEqual(s.pendingEvents,[{type:'countdown',value:3}]);
   }

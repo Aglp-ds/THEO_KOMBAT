@@ -41,8 +41,8 @@ test('tiempo exacto 99 s activos, sin KO; empate por igual porcentaje',()=>{
 test('desempate por porcentaje real, no vida absoluta ni redondeo del HUD',()=>{
   const m=active();m.fighters[0].health=1000;m.fighters[1].health=800;m.remaining=dt;m.update(dt,inputs());
   assert.equal(m.result.winner,1);assert.equal(m.fighters[1].state,'victory');assert.equal(m.fighters[0].state,'defeat');
-  const tie=active();tie.fighters[0].health=750;tie.fighters[1].health=500;tie.remaining=dt;tie.update(dt,inputs());assert.equal(tie.result.winner,null);
-  const close=active();close.fighters[0].health=750.001;close.fighters[1].health=500;close.remaining=dt;close.update(dt,inputs());assert.equal(close.result.winner,0);
+  const tie=active();tie.fighters[0].health=tie.fighters[0].data.stats.health/2;tie.fighters[1].health=tie.fighters[1].data.stats.health/2;tie.remaining=dt;tie.update(dt,inputs());assert.equal(tie.result.winner,null);
+  const close=active();close.fighters[0].health=close.fighters[0].data.stats.health/2+0.001;close.fighters[1].health=close.fighters[1].data.stats.health/2;close.remaining=dt;close.update(dt,inputs());assert.equal(close.result.winner,0);
 });
 test('KO por golpe real detiene combate y tiene precedencia al agotarse el tiempo',()=>{
   const m=active(),[a,b]=m.fighters;a.x=500;b.x=624;b.health=1;
@@ -87,7 +87,7 @@ test('revancha reconstruye todos los estados y registros y limpia entradas/reloj
   s.match.fighters.forEach((f,i)=>{
     assert.deepEqual(f,new Fighter(CHARACTERS[i],R.spawn[i],i?-1:1));assert.equal(f.hitTargets.size,0);assert.equal(f.hitTimes.size,0);
   });
-  for(let i=0;i<3;i++){s.match.finish('time',0);s.start();assert.equal(s.match.fighters[1].health,1000);}
+  for(let i=0;i<3;i++){s.match.finish('time',0);s.start();assert.equal(s.match.fighters[1].health,1075);}
 });
 test('fin por tiempo independiente de 30/60/144 FPS, sin actualizar tras resultado',()=>{
   for(const fps of [30,60,144]) {
