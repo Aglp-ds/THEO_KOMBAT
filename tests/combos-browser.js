@@ -29,7 +29,9 @@ try {
   let cases=0;
   for(const id of ['kevin','felipe'])for(const corner of [false,true]){
     session.start([id,id==='kevin'?'felipe':'kevin']);session.match.phase='active';session.advance(0);
-    const [a,b]=session.match.fighters,route=COMBOS.routes[id];a.energy=25;
+    const [a,b]=session.match.fighters;
+    const route=COMBOS.offensive[id].find(route=>route.moves.at(-1)==='special').moves;
+    a.energy=25;
     b.x=corner?MOVEMENT.left+MOVEMENT.visualMargin:624;a.x=corner?b.x+124:500;
     a.facing=a.attackFacing=corner?-1:1;b.facing=-a.facing;
     let frame=0,prompts=0,bonus=[];
@@ -49,6 +51,8 @@ try {
     const high=corner?b.x:null;
     // Hold guard during recovery; the real Fighter restores it before immunity ends.
     const down=new Event('keydown',{cancelable:true});Object.assign(down,{code:CONTROLS[1].block,repeat:false});target.dispatchEvent(down);
+    for(let n=0;n<12&&session.hitStop>1e-10;n++)step();
+    assert(session.hitStop<=1e-10,'Final de pausa de impacto');
     for(let n=0;n<60;n++)step();
     assert(b.state==='block-active'&&b.wakeProtection>0,'Guardia antes de perder protección');
     if(corner)assert(b.x===high&&a.x>b.x+124,'Retroceso invertido en esquina');

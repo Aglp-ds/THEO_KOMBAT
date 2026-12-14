@@ -74,6 +74,27 @@ test('contactos simultáneos intercambian golpes sin depender del orden del arra
     resolveCombat(fs); assert.equal(fs[0].health,1467);
   }
 });
+test('Bebote imparable se detiene antes de calcular la reacción a un puño simultáneo',()=>{
+  for(const reverse of [false,true]){
+    const [kevin,felipe]=pair();
+    const fighters=reverse?[felipe,kevin]:[kevin,felipe];
+    kevin.superMeter=kevin.data.stats.energy;
+    for(let tick=0;tick<=24;tick++){
+      const actions=fighters.map(f=>f===kevin
+        ?input({super:{pressed:tick===0}})
+        :input({punch:{pressed:tick===18}}));
+      const contacts=step(fighters,actions);
+      assert.equal(contacts.length,tick===24?2:0);
+    }
+    assert.equal(felipe.state,'falling');
+    assert.equal(kevin.state,'damage');
+    assert.equal(kevin.hitDuration,.8);
+    for(let i=0;i<47;i++)step(fighters);
+    assert.equal(kevin.state,'damage');
+    step(fighters);
+    assert.equal(kevin.state,'idle');
+  }
+});
 test('daño interrumpe, conserva recuperación comprometida y respeta suelo en el aire',()=>{
   const f=pair()[0]; f.update(dt,input({kick:{pressed:true}})); f.receiveHit();
   assert.ok(f.hitDuration>=.8-dt); assert.equal(f.state,'damage');

@@ -37,6 +37,9 @@ export const SPRITES = {
     jump: clip('felipe/saltarfelipe.png', .56, .1, false, [[52,259,248,380],[374,275,270,364],[718,168,293,432],[1073,110,267,395],[1416,163,298,420],[1753,269,352,372]], [[126,382],[137,366],[148.5,445],[135.5,445],[151,445],[178,374]]),
   },
 };
+// Running and spinning repeat only during the active phase of each super.
+SPRITES.kevin.super.activeCycle = { first: 3, count: 3 };
+SPRITES.felipe.super.activeCycle = { first: 3, count: 4 };
 // Adjacent punch poses overlap in X but not in their silhouettes. Mask only the
 // neighbouring fragments; the actual arm and supporting feet remain intact.
 SPRITES.kevin.punch.frames[3].mask = [[0,0],[417,0],[417,255],[340,300],[340,451],[0,451]];

@@ -5,6 +5,13 @@ import { resolvePositions } from './physics.js';
 import { resolveCombat } from './combat.js';
 import {resolvePendingCombos} from './combos.js';
 
+// Keep whole-second boundaries exact for the countdown, its cues and the HUD.
+function advanceTimer(seconds,dt) {
+  const next=Math.max(0,seconds-dt);
+  const whole=Math.round(next);
+  return Math.abs(next-whole)<1e-8?whole:next;
+}
+
 export class Match {
   constructor() { this.reset(); }
   reset(characterIds=CHARACTERS.map(c=>c.id)) {
@@ -23,24 +30,25 @@ export class Match {
     this.events=[];
     if(this.phase==='countdown') {
       const previous=Math.ceil(this.countdown);
-      this.countdown=Math.max(0,this.countdown-dt);
-      if(this.countdown<1e-8) {this.countdown=0;this.phase='active';this.events.push({type:'fight'});}
+      this.countdown=advanceTimer(this.countdown,dt);
+      if(this.countdown===0) {this.phase='active';this.events.push({type:'fight'});}
       else if(Math.ceil(this.countdown)!==previous) this.events.push({type:'countdown',value:Math.ceil(this.countdown)});
       return;
     }
-    const before=this.fighters.map(f=>({state:f.state,energy:f.energy}));
+    const before=this.fighters.map(f=>({state:f.state,superMeter:f.superMeter}));
     this.fighters.forEach((fighter,i)=>fighter.update(dt,inputs[i]));
     resolvePositions(this.fighters);
     this.metrics.ticks++;
     this.fighters.forEach((f,i)=>{
       if(f.state==='block-active')this.metrics.blockTicks[i]++;
+      if(f.state==='dash'&&before[i].state!=='dash')
+        this.events.push({type:'dash',actor:i,x:f.x,y:f.y,direction:f.dashDirection});
       if(f.state==='attack-startup'&&before[i].state!=='attack-startup') {
         this.metrics.moves[i][f.attackName]=(this.metrics.moves[i][f.attackName]||0)+1;
         this.events.push({type:'attack',actor:i,character:f.data.id,move:f.attackName,x:f.x,y:f.y-150});
       }
-      if(f.state==='attack-active'&&before[i].state!=='attack-active')this.events.push({type:'active',actor:i,move:f.attackName,x:f.x,y:f.y});
+      if(f.state==='attack-active'&&before[i].state!=='attack-active')this.events.push({type:'active',actor:i,character:f.data.id,move:f.attackName,x:f.x,y:f.y});
       if(f.state==='landing'&&before[i].state==='jump')this.events.push({type:'land',actor:i,x:f.x,y:f.y});
-      if(f.energy>=f.data.stats.energy&&before[i].energy<f.data.stats.energy)this.events.push({type:'charged',actor:i});
     });
     const contacts=resolveCombat(this.fighters);
     for(const contact of contacts) {
@@ -48,7 +56,11 @@ export class Match {
       const damage=contact.target.lastHit.damage;
       this.metrics.hits[actor]++;this.metrics.damage[actor]+=damage;
       if(contact.blocked)this.metrics.blockedHits[actor]++;
-      this.events.push({type:'hit',actor,target,character:contact.attacker.data.id,move:contact.attacker.attackName,blocked:contact.blocked,damage,x:contact.target.x,y:contact.target.y-160});
+      this.events.push({
+        type:'hit',actor,target,character:contact.attacker.data.id,move:contact.attacker.attackName,
+        blocked:contact.blocked,perfect:contact.perfect,finisher:contact.comboOutcome==='finisher',
+        hitIndex:contact.hitIndex,damage,x:contact.x,y:contact.y,
+      });
       if(contact.comboOutcome==='finisher'||contact.comboOutcome==='defensive'){
         this.metrics.combos[actor]++;
         this.events.push({type:contact.comboOutcome==='defensive'?'defensive':'combo',actor,x:contact.attacker.x,y:contact.attacker.y-285});
@@ -59,8 +71,10 @@ export class Match {
       this.metrics.combos[actor]++;
       this.events.push({type:'combo',actor,x:attacker.x,y:attacker.y-285});
     }
-    this.activeTime+=dt;this.remaining=Math.max(0,this.remaining-dt);
-    if(this.remaining<1e-8) this.remaining=0;
+    this.fighters.forEach((f,i)=>{
+      if(f.superMeter>=f.data.stats.energy&&before[i].superMeter<f.data.stats.energy)this.events.push({type:'charged',actor:i});
+    });
+    this.activeTime+=dt;this.remaining=advanceTimer(this.remaining,dt);
     // Resolve all contacts in the tick before deciding simultaneous KO.
     const dead=this.fighters.map(f=>f.health<=0);
     if(dead.some(Boolean)) this.finish('ko',dead[0]===dead[1]?null:dead[0]?1:0);

@@ -11,7 +11,7 @@ const session=(ids=['kevin','felipe'],mode='solo')=>{
 function run(s,ticks){for(let i=0;i<ticks;i++)s.advance((s.clock.previous??0)+1000/60);}
 function key(target,code){const e=new Event('keydown',{cancelable:true});Object.assign(e,{code,repeat:false});target.dispatchEvent(e);}
 function closeMatch(){const m=new Match();m.phase='active';m.fighters[0].x=500;m.fighters[1].x=624;return m;}
-const summary=s=>({fighters:s.match.fighters.map(f=>({x:f.x,y:f.y,health:f.health,energy:f.energy,state:f.state})),metrics:s.match.metrics,result:s.match.result,remaining:s.match.remaining});
+const summary=s=>({fighters:s.match.fighters.map(f=>({x:f.x,y:f.y,health:f.health,energy:f.energy,superMeter:f.superMeter,state:f.state})),metrics:s.match.metrics,result:s.match.result,remaining:s.match.remaining});
 
 test('CPU espera la cuenta y el intervalo de reacción, y no modifica combatientes al decidir',()=>{
   const m=new Match(),cpu=new ComputerPlayer(42),before=JSON.stringify(m);
@@ -28,17 +28,64 @@ test('CPU produce puño, patada, especial, bloqueo, salto y super mediante entra
     assert.equal(cpu.sample(dt,m)[move].pressed,false);
   }
   const m=closeMatch(),cpu=new ComputerPlayer();cpu.random=()=>0;
-  m.fighters[0].state='attack-startup';assert.equal(cpu.sample(.3,m).block.held,true);
-  m.fighters[0].state='idle';m.fighters[1].energy=200;cpu.clear();
+  m.fighters[0].state='attack-startup';
+  assert.deepEqual(cpu.sample(.3,m).block,{held:true,pressed:true});
+  assert.deepEqual(cpu.sample(dt,m).block,{held:true,pressed:false});
+  m.fighters[0].state='idle';m.fighters[1].superMeter=200;cpu.clear();
   assert.equal(cpu.sample(.3,m).super.pressed,true);
-  m.fighters[1].energy=0;m.fighters[1].x=900;cpu.clear();const jump=cpu.sample(.3,m);
+  m.fighters[1].superMeter=0;m.fighters[1].x=900;cpu.clear();const jump=cpu.sample(.3,m);
   assert.equal(jump.left.held,true);assert.equal(jump.jump.pressed,true);
 });
 test('CPU no solicita super sin energía ni ataca en daño/caída/aturdimiento',()=>{
   const m=closeMatch(),cpu=new ComputerPlayer();cpu.random=()=>0;
+  m.fighters[1].energy=200;
   assert.equal(cpu.sample(.3,m).super.pressed,false);
-  for(const state of ['damage','falling','rising','stunned','attack-recovery']){
+  for(const state of ['damage','falling','rising','stunned','attack-recovery','dash']){
     m.fighters[1].state=state;cpu.clear();assert.ok(Object.values(cpu.sample(.3,m)).every(a=>!a.held&&!a.pressed));
+  }
+});
+test('revancha normal sortea otra semilla y una semilla explícita reproduce el plan',t=>{
+  const values=[.25,.75];
+  t.mock.method(Math,'random',()=>values.shift());
+  const live=new ComputerPlayer(),first=live.random();
+  live.reset();assert.notEqual(live.random(),first);
+  const fixed=new ComputerPlayer(0),expected=fixed.random();
+  fixed.reset();assert.equal(fixed.random(),expected);
+});
+test('solo detecta preparaciones nuevas y olvida el patrón al variar, esperar o pausar',()=>{
+  const m=closeMatch(),cpu=new ComputerPlayer(42),human=m.fighters[0];
+  cpu.random=()=>.65;
+  human.attackName='punch';
+  for(let attack=1;attack<=3;attack++){
+    human.state='attack-startup';
+    assert.equal(cpu.sample(.3,m).block.pressed,attack===3);
+    for(let i=0;i<5;i++)cpu.sample(dt,m);
+    assert.equal(cpu.repeats,attack);
+    human.state='attack-recovery';cpu.sample(.3,m);
+  }
+  human.attackName='kick';human.state='attack-startup';
+  cpu.sample(.3,m);assert.equal(cpu.repeats,1);
+  human.state='idle';
+  for(let i=0;i<100;i++)cpu.sample(dt,m);
+  assert.equal(cpu.repeats,0);
+  human.state='attack-startup';cpu.sample(dt,m);assert.equal(cpu.repeats,1);
+  m.pause();cpu.sample(dt,m);assert.equal(cpu.repeats,0);
+});
+test('el puño inmóvil a 4 pulsaciones/s ya no gana todas las rondas de ninguno de los lados',()=>{
+  for(const ids of [['kevin','felipe'],['felipe','kevin']]){
+    let wins=0;
+    const player={left:{held:false},right:{held:false},jump:{pressed:false},punch:{pressed:false}};
+    for(let i=1;i<=40;i++){
+      const cpu=new ComputerPlayer(Math.imul(i,0x9e3779b9)>>>0);
+      const match=new Match();match.reset(ids);match.start();
+      for(let tick=0;tick<6200&&match.phase!=='finished';tick++){
+        player.punch.pressed=match.phase==='active'&&match.metrics.ticks%15===0;
+        match.update(dt,[player,cpu.sample(dt,match)]);
+      }
+      assert.equal(match.phase,'finished');
+      if(match.result.winner===1)wins++;
+    }
+    assert.ok(wins>0,'La CPU con '+ids[1]+' debe poder responder al puño repetido');
   }
 });
 test('solo: ambos personajes CPU se acercan, dañan y completan la partida sin teclas P2',()=>{
@@ -64,6 +111,29 @@ test('pausa y revancha limpian CPU; cambio a versus elimina el control automáti
   s.start();assert.equal(s.mode,'solo');assert.deepEqual(s.characterIds,['felipe','kevin']);assert.equal(s.computer.wait,.22);
   assert.ok(s.match.fighters.every(f=>f.energy===0&&f.health===f.data.stats.health));
   s.start(s.characterIds,'versus');s.advance(0);run(s,480);assert.equal(s.match.fighters[1].x,900);
+});
+test('Kevin CPU puede elegir ambas rutas tras confirmar el primer puño',()=>{
+  const match=new Match();
+  match.reset(['felipe','kevin']);
+  match.phase='active';
+  const [felipe,kevin]=match.fighters;
+  felipe.x=500;
+  kevin.x=624;
+  kevin.energy=25;
+  const idle={left:{held:false},right:{held:false},jump:{pressed:false}};
+  for(let tick=0;tick<16;tick++){
+    match.update(dt,[idle,{...idle,punch:{pressed:tick===0}}]);
+  }
+  assert.equal(kevin.state,'attack-recovery');
+  assert.ok(kevin.combo.confirmed);
+  const choices=new Set();
+  for(let seed=0;seed<100;seed++){
+    const plan=new ComputerPlayer(seed).sample(.3,match);
+    const attacks=Object.keys(plan).filter(key=>plan[key].pressed);
+    assert.ok(attacks.length<=1);
+    if(attacks.length)choices.add(attacks[0]);
+  }
+  assert.deepEqual(choices,new Set(['punch','kick']));
 });
 test('CPU y combate reproducibles a 30/60/144 FPS con la misma semilla',()=>{
   const results=[30,60,144].map(fps=>{

@@ -82,7 +82,7 @@ Crear solo los módulos necesarios para la fase actual. Evitar archivos vacíos,
 - Usar daño base y tiempos de las fichas provisionalmente; no volver a multiplicarlos por daño general ni velocidad de ataque hasta definir sus fórmulas. Conservar decimales internamente y limitar vida y energía a sus intervalos válidos.
 - Energía actual aprobada en Pendientes_sistema_de_energia.md: recarga pasiva 1/s solo en combate activo; puño directo +3, patada directa +5, básico contra guardia +1, bloquear +3 y recibir daño directo +2. Especial cuesta 25; super requiere barra completa y la vacía. Rechazo defensivo cuesta 15 y no genera energía por la patada. Pagar al iniciar incluso si falla. Mantener capacidad 200 y estadísticas originales. Una recompensa por ejecución/objetivo; en multigolpe defensivo cuenta el primer contacto. Combo ofensivo completado +10 una vez, solo al conectar finalizador y derribar. Comprobar fondos antes del especial sin anticipar ese bonus. Ver docs/ENERGIA.md y COMBOS.md.
 - Hitbox para daño, hurtbox para recepción y pushbox para separación. Activar impactos solo en ventanas de simulación definidas. Registrar impactos por ejecución y objetivo; no aplicar daño cada fotograma. Las animaciones y efectos no son por sí solos colisiones.
-- Kevin: Impacto sísmico se evita saltando y no empuja al bloquear. Bebote imparable se detiene al contacto o al agotar distancia (hasta 65% de arena), expulsa hasta 35% limitado por bordes; aturdimiento de 1.5 s después del levantamiento, no acumulable. Bloqueado: sin expulsión ni aturdimiento. Sin invulnerabilidad; recuperación incluso si falla.
+- Kevin: Impacto sísmico se evita saltando y empuja 4.5% al bloquear según GDD §5 y docs/PRESION-COMBATE.md. Bebote imparable se detiene al contacto o al agotar distancia (hasta 65% de arena), expulsa hasta 35% limitado por bordes; aturdimiento de 1.5 s después del levantamiento, no acumulable. Bloqueado: sin expulsión ni aturdimiento. Sin invulnerabilidad; recuperación incluso si falla.
 - Felipe: Cabeza caliente empuja ligeramente solo si conecta sin bloqueo, sin aturdimiento extra. Huracán Quaker avanza como máximo media arena, hasta cuatro impactos de 75 separados por 0.20 s; último impacto empuja si no se bloquea. Sin invulnerabilidad.
 - No inventar reglas definitivas de prioridad simultánea, interrupciones, alcance en píxeles, hitstun o cruce de luchadores. Si una fase necesita valores temporales, configurarlos, documentar el supuesto y señalarlo para revisión.
 
@@ -122,7 +122,7 @@ Implementar únicamente la fase solicitada. No adelantar IA, red, cuentas, selec
   - Recarga pasiva 1/s: solo ella tarda 200 s hasta 200; contactos aceleran carga. Especial rechaza con menos de 25 y paga una vez; super consume al activar, incluso si falla.
   - Huracán Quaker no supera cuatro impactos; cada impacto solo una vez por objetivo.
   - Bebote imparable bloqueado no expulsa ni aturde; aturdimiento posterior al levantamiento.
-  - Impacto sísmico esquivable por salto; no empuja al bloquear.
+  - Impacto sísmico esquivable por salto, con empuje de 4.5% al bloquear.
   - No atravesar bordes ni cuerpos en suelo; recuperar estados tras fallo; reiniciar vida, energía, tiempo, estados, entradas y registros de impactos.
   - Comparar simulación con distintas tasas de renderizado; evitar daño dependiente del FPS.
 - Registrar limitaciones y riesgos de balance sin modificar valores automáticamente. Kevin tiene vida efectiva 2500 frente a aproximadamente 1212.12 de Felipe sin bloqueo, con las estadísticas actuales.

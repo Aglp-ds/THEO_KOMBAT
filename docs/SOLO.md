@@ -12,26 +12,37 @@ para el rival en este modo. Dos jugadores conserva sus controles y sorteo.
 Revancha conserva modo y personajes. Volver a modos detiene la CPU y limpia
 sesión, energía, tiempo, entradas y efectos; pausa/reanudación limpian su plan.
 
-Una dificultad inicial, aún por ajustar con partidas humanas. data/ai.js define
-intervalo base 0.22 s, variación hasta 0.10 s, probabilidad de bloqueo 45%, salto
-ocasional 6% al acercarse desde lejos y uso de super con barra completa 55% por
-decisión elegible. Hay vacilaciones ofensivas del 15%. No son tasas garantizadas
-por partida ni un tiempo mínimo de reacción ante cada ataque.
+Una dificultad inicial, aún por ajustar con partidas humanas. `data/ai.js` define
+un intervalo habitual de 0.22–0.32 s entre decisiones, bloqueo del 45%, salto
+del 6% al acercarse desde lejos y uso de super del 55% por decisión elegible.
+Hay vacilaciones ofensivas del 15%. Estas probabilidades dependen de la situación.
 
 js/ai.js observa estados visibles, distancia y energía propia para generar las
 mismas acciones que el teclado; no modifica combatientes ni consulta entradas
 del humano. Solo decide en combate activo, usando pasos fijos. Se acerca,
 puede saltar, alterna ataques dentro de alcance, bloquea ante ataques observados
-y solicita super con 200 de energía. El Fighter existente valida estados,
-coste, preparación y recuperación; la CPU no tiene invulnerabilidad ni bonos.
-Especial terrestre respeta la altura del rival. No se añaden combos ni ataques.
+y solicita super con su medidor independiente lleno (200). El especial y el
+rechazo se pagan con energía normal. Al iniciar guardia pulsa y sostiene bloqueo,
+así que puede conseguir un bloqueo perfecto con la misma ventana que P1.
+El luchador valida estados, coste, preparación y recuperación. La CPU no tiene
+invulnerabilidad ni bonos. El especial terrestre respeta la altura del rival.
 
-Un generador con semilla permite repetir pruebas; cada Session recibe una semilla
-aleatoria local y la revancha reinicia esa secuencia. No hay conexión externa,
-aprendizaje, servicios de IA ni dependencias. Datos y reglas de fichas intactos.
+Al observar tres preparaciones consecutivas del mismo ataque, con menos de
+1.5 s entre ellas, la CPU acelera sus siguientes decisiones a 0.10–0.15 s.
+Intenta bloquear el 80% de las amenazas cercanas y usar rechazo el 85% de las
+oportunidades si llega y tiene fondos. Aprovecha el alcance de sus ataques
+para responder sin seguir acercándose. Puede lanzar un especial rápido durante
+la recuperación del rival. Un ataque distinto, una pausa o 1.5 s sin una
+preparación nueva borran el patrón. Todos estos ajustes son provisionales.
+
+Cada revancha sortea otra semilla local. En pruebas, pasar una semilla explícita
+a `new ComputerPlayer(42)` permite reproducir la secuencia al reiniciar.
+La memoria de la CPU se limita a la ronda, sin servicios externos.
 
 Ampliación posterior de combos: la CPU puede intentar la siguiente transición
-de su ruta en sus decisiones habituales (60% por oportunidad válida). Respeta
+de su ruta en sus decisiones habituales (60% por oportunidad válida). Cuando
+hay varias continuaciones válidas, elige entre ellas con igual probabilidad.
+Así Kevin puede enlazar su primer puño con otro puño o con una patada. Respeta
 la misma ventana y coste que el jugador; no tiene confirmación instantánea ni
 garantía de completar rutas. Ante un defensor protegido deja de atacar y puede
 retirarse. Ver COMBOS.md; no se añaden dificultades nuevas.
@@ -42,7 +53,16 @@ retirarse. Ver COMBOS.md; no se añaden dificultades nuevas.
 node --test --test-reporter=dot tests/*.test.mjs
 ```
 
-70/70 aprobadas, incluidas siete nuevas en tests/ai.test.mjs:
+Ejecutar `node --test tests/ai.test.mjs` para las 11 pruebas de CPU.
+
+La regresión de presión simula P1 inmóvil con un puño cada 15 pasos de combate
+(4 pulsaciones/s), con 40 semillas por personaje calculadas mediante
+`Math.imul(i, 0x9e3779b9) >>> 0` para `i` de 1 a 40. Antes de la adaptación y el
+cambio de medidor, P1 ganó las 40 rondas con cada personaje. Con ambos cambios,
+P1 ganó 17 de 40 con Kevin y 0 de 40 con Felipe. Estos resultados describen
+una estrategia fija. La diferencia entre personajes merece pruebas humanas.
+
+Las pruebas también cubren lo siguiente.
 
 - Cuenta y reacción inicial sin órdenes; decidir no modifica la partida.
 - Entradas de puño, patada, especial, bloqueo, salto y super; pulsación única.

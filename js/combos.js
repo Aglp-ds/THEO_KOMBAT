@@ -4,9 +4,7 @@ import {ENERGY} from '../data/energy.js';
 
 export function comboRoutes(fighter){
   const routes=COMBOS.offensive[fighter.data.id];
-  return fighter.combo?.candidates
-    ?routes.filter(route=>fighter.combo.candidates.includes(route.id))
-    :[{id:'legacy',moves:COMBOS.routes[fighter.data.id]}];
+  return routes.filter(route=>fighter.combo?.candidates.includes(route.id));
 }
 export function nextComboMoves(fighter){
   if(!fighter.combo||fighter.combo.completed)return [];
@@ -16,8 +14,7 @@ export function nextComboMoves(fighter){
 export function comboFinisher(fighter) {
   if(!fighter.combo)return false;
   const routes=comboRoutes(fighter);
-  return fighter.combo.completed||(
-    routes.some(route=>route.moves.length===fighter.combo.step+1)&&
+  return fighter.combo.completed||(routes.length>0&&
     routes.every(route=>route.moves.length===fighter.combo.step+1));
 }
 export function canCancelInto(fighter,name) {

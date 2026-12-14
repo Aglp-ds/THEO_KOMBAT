@@ -27,6 +27,10 @@ try {
     const doc=iframe.contentDocument;
     for(let attempt=0;attempt<120&&doc.querySelector('#start').disabled;attempt++)await new Promise(resolve=>setTimeout(resolve,100));
     assert(!doc.querySelector('#start').disabled,'Recursos no listos a '+width);
+    const arena=doc.querySelector('#arena').getContext('2d');
+    const nextFrame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
+    await nextFrame();await nextFrame();
+    assert(arena.getImageData(640,360,1,1).data[3]===0,'El menú inicial dibujó una partida a '+width);
     const noOverflow=label=>assert(doc.documentElement.scrollWidth<=doc.documentElement.clientWidth+1,label+' desborda a '+width);
     noOverflow('Inicio');doc.querySelector('#play').click();noOverflow('Modos');
     assert(!doc.querySelector('#solo').disabled,'Solo debe estar disponible');
@@ -54,7 +58,11 @@ try {
       assert(doc.querySelector('#player-name-2').textContent==='CPU · '+rival,'Asignación CPU a '+width);
       assert(!doc.querySelector('[data-screen="match"]').hidden,'Solo inicia con una elección a '+width);
     }
-    doc.querySelector('[data-screen="match"] [data-back]').click();doc.querySelector('#two-players').click();
+    doc.querySelector('[data-screen="match"] [data-back]').click();
+    arena.clearRect(0,0,1280,720);
+    await nextFrame();await nextFrame();
+    assert(arena.getImageData(640,360,1,1).data[3]===0,'La arena siguió dibujándose al volver al menú a '+width);
+    doc.querySelector('#two-players').click();
     assert(doc.querySelector('#selection-status').textContent.includes('sorteo'),'Sorteo restaurado al volver a dos jugadores');
     doc.querySelector('[data-character="kevin"]').click();doc.querySelector('[data-character="felipe"]').click();
     assert(doc.querySelector('#player-name-2').textContent.startsWith('P2 · '),'HUD restaurado a dos jugadores');

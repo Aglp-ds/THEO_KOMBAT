@@ -75,6 +75,28 @@ Propuesta: los ataques se activan por pulsación, no por repetición automática
 
 ## 5. Sistema de combate
 
+### Ampliación jugable del 14 de diciembre de 2026
+
+Prototipo solicitado para evaluar el ritmo. Los parámetros quedan pendientes
+de prueba humana. Se conservan estadísticas, daño base, poses y rutas.
+
+- Doble toque horizontal en 0.25 s desde reposo o marcha. Avance de 120 o
+  retirada de 96 unidades en 0.15 s más 0.10 s de recuperación vulnerable.
+- Una pulsación nueva de guardia mantenida puede proteger un contacto durante
+  0.10 s, incluida la preparación de Felipe. Anula el daño y reduce dos pasos
+  de reacción, con mínimo de uno. El empuje se conserva. El impulso y el bloqueo
+  perfecto tienen recargas separadas de 0.50 s desde el inicio de cada intento.
+  Parámetros en `data/techniques.js`.
+- Al conectar, la sesión conserva pulsaciones y detiene el combate a 60 Hz
+  durante 3 pasos para puño, 5 para patada, 7 para especial, 8 para finalizador
+  confirmado y 10 para super. Huracán usa 2 en sus primeros tres impactos.
+  Guardia normal y perfecta usan 1 y 4. Los contactos simultáneos usan el mayor.
+  Un KO resuelve la ronda inmediatamente y ralentiza la presentación final.
+  `data/impact.js` regula las pausas, sacudidas y efectos. Reducir movimiento
+  conserva el ritmo jugable y elimina sacudidas, estelas y cámara lenta.
+- La CPU observa ataques repetidos y cambia sus respuestas y ritmo de decisión.
+  Ver [modo solo](docs/SOLO.md). El super usa una barra independiente según §5.4.
+
 **Ampliación posterior autorizada:** se implementan empuje por impacto y
 bloqueo, retroceso del atacante cuando el defensor llega al borde, y hitstun/
 blockstun provisionales por movimiento. Por decisión explícita del usuario,
@@ -115,7 +137,7 @@ El bloqueo reduce un 75% adicional del daño restante, no elimina todo el daño.
 
 ### 5.3 Ataques y recuperación
 
-Cada ataque define nombre, ejecución, daño base, alcance, tiempo de ejecución, recuperación y animación. El especial consume 25 de la barra compartida, según la ampliación de energía aprobada el 9 de diciembre de 2026. Los tiempos de preparación, contacto y recuperación deben sincronizarse con las animaciones.
+Cada ataque define nombre, ejecución, daño base, alcance, tiempo de ejecución, recuperación y animación. El especial consume 25 de energía, según la ampliación de energía aprobada el 9 de diciembre de 2026. Los tiempos de preparación, contacto y recuperación deben sincronizarse con las animaciones.
 
 Ampliación de combos: se mantienen las rutas exclusivas de prueba Kevin
 puño→patada→especial y Felipe puño→puño→patada→especial. El 10 de diciembre se
@@ -138,14 +160,14 @@ no se concede inmovilización extra para garantizar la cadena; el defensor puede
 escapar o bloquear entre movimientos si recupera control. Un combo cortado
 conserva la recuperación normal y no da derribo ni bonus gratuitos.
 
-### 5.4 Energía y super (reglas existentes)
+### 5.4 Energía y super en el prototipo
 
-- Diseño actual aprobado: [Pendientes_sistema_de_energia.md](docs/Pendientes_sistema_de_energia.md), que sustituye 5/s y especial gratuito. Valores provisionales; fichas originales intactas.
-- La energía se recarga a 1/s durante combate activo y mediante recompensas fijas: puño directo +3, patada directa +5, básico contra guardia +1, bloquear +3 y recibir daño directo +2.
+- Diseño de partida: [Pendientes_sistema_de_energia.md](docs/Pendientes_sistema_de_energia.md), que sustituye 5/s y especial gratuito. Valores provisionales; fichas originales intactas.
+- La energía se recarga a 1/s durante combate activo y mediante recompensas fijas: puño directo +3, patada directa +5, básico contra guardia +1, bloquear +3, bloqueo perfecto +8 y recibir daño directo +2.
 - Cada luchador tiene su energía máxima propia, que equivale al coste de su super.
 - El super solo se activa con la barra llena y la vacía al activarse, incluso si falla (fichas de Kevin y Felipe).
-- Especial cuesta 25 al iniciar, incluso si falla; no se activa sin fondos. Especial y super comparten barra, limitada a 0–200. Especial y super no dan energía al atacante al conectar. Fallar no recompensa.
-- Una recompensa por ejecución/objetivo. En supers multigolpe, el primer contacto válido concede al defensor +3 si bloquea o +2 si recibe directo, una sola vez aunque cambie su guardia después.
+- Especial cuesta 25 al iniciar, incluso si falla; no se activa sin fondos. El super cuenta con una barra independiente de 0–200 que gana 1/s, +6 al conectar, +2 contra guardia, +4 al bloquear o +5 al recibir daño directo. Ver excepciones en [ENERGIA.md](docs/ENERGIA.md). Especial y super no dan energía al atacante al conectar. Fallar no recompensa.
+- Una recompensa por ejecución/objetivo. En supers multigolpe, el primer contacto válido concede al defensor +8 por bloqueo perfecto, +3 si bloquea normalmente o +2 si recibe directo, una sola vez aunque cambie su guardia después.
 - El bonus de combo ofensivo completo es +10 al conectar finalizador y derribar. La patada de rechazo defensiva no lo recibe ni genera energía por su impacto. No se anticipa el bonus para pagar el especial.
 - Solo la recarga pasiva tarda 200 s desde cero; en una ronda de 99 s no basta para el super. Contactos válidos aceleran la carga. Métricas y pruebas en docs/ENERGIA.md.
 
@@ -191,7 +213,7 @@ Propuesta: iniciar cada partida con energía cero, limitar la recarga a la capac
 | Especial | Impacto sísmico | 150 | Medio | 0.60 s / 0.50 s |
 | Super | Bebote imparable | 350 | Hasta 65% del escenario | 0.40 s preparación + hasta 0.80 s carrera / 0.80 s |
 
-**Impacto sísmico:** levanta un pie y golpea el suelo, creando una onda expansiva que empuja ligeramente a un rival cercano. El daño se activa al pisotón. Puede bloquearse o esquivarse saltando; si se bloquea no empuja.
+**Impacto sísmico:** levanta un pie y golpea el suelo, creando una onda expansiva que empuja ligeramente a un rival cercano. El daño se activa al pisotón. Puede bloquearse o esquivarse saltando; si se bloquea empuja 4.5% del ancho jugable según la actualización de §5.
 
 **Bebote imparable:** embestida que se detiene al primer contacto o al agotar su distancia. Desplaza al rival hasta el 35% del ancho del escenario, limitado por sus bordes. Tras caída y levantamiento, el rival queda aturdido 1.5 s; el aturdimiento no se acumula. Si bloquea, recibe daño reducido sin expulsión ni aturdimiento. Si salta por encima, evita el impacto. Kevin no tiene invulnerabilidad y debe recuperarse incluso si falla.
 
@@ -271,7 +293,7 @@ El desarrollo se hará por versiones. No incorporar sistemas fuera del alcance s
 - Energía inicial cero y recarga pasiva 1/s solo en combate activo. Recompensas por acción una vez, costes de especial 25 y super barra completa; consumir al activar incluso si falla.
 - Huracán Quaker debe aplicar como máximo cuatro impactos; nunca daño repetido por cada fotograma de renderizado.
 - Bebote imparable bloqueado no debe expulsar ni aturdir; sin bloqueo el aturdimiento empieza después del levantamiento.
-- Impacto sísmico debe poder evitarse con salto y no empujar si se bloquea.
+- Impacto sísmico debe poder evitarse con salto y empujar 4.5% del ancho jugable si se bloquea.
 - Comprobar que no se atraviesen los límites, que los estados se recuperen tras ataques fallidos y que el reinicio restablezca toda la partida.
 - Verificar que el daño y movimiento no dependan de la tasa de renderizado y que la pérdida de foco no deje teclas atascadas.
 

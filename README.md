@@ -25,6 +25,8 @@ Canvas lógico 1280 × 720 con presentación adaptada al ancho y alto disponible
 La pantalla de pelea omite el título grande: vida, energía y reloj forman un HUD
 compacto encima de la arena. La arena ocupa todo el ancho disponible y ajusta
 su altura para caber junto al HUD; sprites y textos conservan sus proporciones.
+En vista ampliada vertical, la arena se centra con bandas arriba y abajo para
+mantener visibles ambos extremos. Al volver al menú se detiene el dibujo de la partida.
 El botón ⛶ sobre el reloj amplía la pelea a toda la ventana y solicita pantalla
 completa nativa. Si el navegador la rechaza, la vista ampliada sigue funcionando
 con sus barras visibles. Esc o el mismo botón permiten salir; volver a modos
@@ -43,6 +45,13 @@ golpes visualmente largos al ampliar la ventana. [Corrección de alcance](docs/A
 | Puño / patada | F / G | J / K |
 | Bloqueo | S | ↓ |
 | Especial / super | R / T | U / I |
+| Impulso / retirada | A,A o D,D | ←,← o →,→ |
+| Bloqueo perfecto | S justo antes del golpe | ↓ justo antes del golpe |
+
+Pulsa y suelta dos veces la misma dirección en 0.25 s para avanzar o retroceder
+rápidamente. Sigues vulnerable. Al iniciar la guardia, mantén la tecla hasta el
+impacto. Durante los primeros 0.10 s puedes anular un golpe y obtener +8 de energía.
+Ambas técnicas tienen recargas independientes de 0.50 s.
 
 A/D y ←/→ permiten caminar; W y ↑ saltan por pulsación. Kevin es más lento y
 salta menos alto que Felipe. Acercarse para golpear. Puño y patada por pulsación;
@@ -52,14 +61,16 @@ La repetición automática no genera ataques o saltos nuevos.
 El especial de Kevin es Impacto sísmico y su super Bebote imparable;
 los de Felipe son Cabeza caliente y Huracán Quaker. Las teclas corresponden al
 jugador, independientemente del personaje elegido.
-Especial cuesta 25; super requiere y consume la barra completa de 200 al activar,
-incluso si falla. Ambos usan la misma barra. Recarga pasiva +1/s; puño directo +3,
+La barra azul paga el especial (25) y el rechazo (15). La dorada es exclusiva
+del super y se vacía al activarlo con 200, incluso si falla. Ambas ganan 1/s.
+La dorada suma 6 por conectar, 2 contra guardia, 5 al recibir daño directo
+y 4 al bloquear. En la azul, puño directo +3,
 patada directa +5, básico contra guardia +1, bloquear +3 y recibir daño directo +2.
-Especial/super no recompensan al atacante. Una recompensa por ejecución/objetivo,
+Especial y super no recargan la azul del atacante. Una recompensa por ejecución/objetivo,
 incluso en supers multigolpe. El HUD indica cuándo hay energía para especial o super.
 Completar un combo con finalizador conectado y derribo añade +10 una sola vez.
 Solo la recarga pasiva tarda 200 s; hay que participar para cargar el super durante
-una ronda de 99 s. [Economía, medidas y combos pendientes](docs/ENERGIA.md).
+una ronda de 99 s. [Reglas actuales y excepciones](docs/ENERGIA.md).
 Saltar o salir de trayectoria permite esquivar; bloqueo reduce daño y evita
 expulsión/aturdimiento del super, con empuje normal según el ajuste de presión.
 No hay invulnerabilidad del super.
@@ -97,7 +108,8 @@ queda plegado, con colisiones y estados accesibles al desplegarlo.
 El menú inicial muestra THEO KOMBAT y «Jugar». «Jugar solo» permite elegir tu
 personaje como P1 y asigna al otro a la computadora. Usa A/D, W, F/G, S y R/T;
 el teclado de P2 no controla a la CPU. Dificultad única inicial, con decisiones
-cada 0.22–0.32 s, movimiento, bloqueo, salto y habilidades. La revancha conserva
+cada 0.22–0.32 s. Si detecta tres ataques repetidos, reacciona más rápido y
+busca contraatacar desde su alcance. La revancha varía sus decisiones y conserva
 el modo y los personajes. [Reglas y pruebas de CPU](docs/SOLO.md).
 
 En «Dos jugadores» se sortea quién elige
@@ -114,15 +126,28 @@ selección vuelve a sortear el primer turno. [Detalle y pruebas](docs/SCREENS.md
 
 ```sh
 node --test tests/*.test.mjs
+node tools/duels.mjs
 ```
 
-Las pruebas Node no requieren paquetes externos; también `npm test`.
-Regresión actual: 110/110 pruebas Node aprobadas; inspección visual de alcance en
+El segundo comando simula 100 rondas entre CPU con semillas fijas y ambos órdenes
+de selección. Cuenta supers, bloqueos perfectos y victorias sin pausas visuales.
+También puedes usar `npm test` sin instalar paquetes. La suite cubre el intercambio
+simultáneo del super de Kevin con el puño de Felipe en ambos órdenes de selección,
+las entradas inválidas de combo, las rutas de CPU, los atajos del navegador y el
+gasto del especial en el paso 1500 de recarga pasiva. El HUD muestra décimas
+de energía disponibles sin adelantar la siguiente décima.
+
+Con el servidor iniciado, comprueba que cada página indique «APROBADO».
+Verifica la recarga, los costes y el reinicio en
+<http://127.0.0.1:8000/tests/energy-browser.html>. Inspección visual de alcance en
 <http://127.0.0.1:8000/tests/reach-browser.html> (ocho casos con cajas visibles).
 Combos, energía y protección: <http://127.0.0.1:8000/tests/combos-browser.html>.
 Resultados históricos en [docs/TESTS-v0.1.0.md](docs/TESTS-v0.1.0.md). Con el servidor iniciado, abrir
 <http://127.0.0.1:8000/tests/demo-browser.html> para efectos, audio y diseño real
-a 390/768/1280 px. Regresión de partida:
+a 390/768/1280 px. Para comprobar la cámara, abre una partida a 390 × 844,
+pulsa ⛶ y verifica que ambos luchadores y el HUD se vean completos. Si el
+navegador deniega la pantalla completa nativa, la vista ampliada sigue disponible.
+Regresión de partida:
 <http://127.0.0.1:8000/tests/match-browser.html> para comprobar HUD, inicio, pausa,
 KO, resultado y revancha con la misma lógica y DOM de la partida.
 Pruebas anteriores de habilidades:

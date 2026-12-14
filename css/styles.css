@@ -47,6 +47,9 @@ button:disabled { opacity: .5; cursor: wait; }
 .player-hud label { display: flex; justify-content: space-between; font-size: .8rem; }
 .player-hud progress { display: block; width: 100%; height: 18px; margin: 5px 0 10px; accent-color: #65dacb; }
 .p2-hud progress { accent-color: #edac62; }
+.player-hud progress[id^="energy-"] {accent-color:#6faeff;}
+.player-hud .super-meter {accent-color:#ffd061;}
+.player-hud .super-meter[value="200"] {box-shadow:0 0 8px #ffc43499;}
 .player-hud > span { font-size: .7rem; letter-spacing: .08em; }
 .round-info { text-align: center; align-self: center; font-size: .75rem; }
 .round-info output { display: block; font-size: 3rem; font-weight: bold; font-variant-numeric: tabular-nums; }
@@ -64,7 +67,7 @@ article output { font: .85rem monospace; color: #c5d8ee; }
 /* Keep the complete arena and both resource bars in the same viewport. */
 main:has([data-screen="match"]:not([hidden])) {width:100%;margin:0;}
 .fight-view {width:100%;margin:0;}
-.fight-view .arena canvas {height:min(calc(100dvh - 88px),calc((100vw - 2px) * 9 / 16));aspect-ratio:auto;}
+.fight-view .arena canvas {height:min(calc(100dvh - 116px),calc((100vw - 2px) * 9 / 16));aspect-ratio:auto;}
 .fight-view .hud {position:sticky;top:0;z-index:2;grid-template-columns:minmax(0,1fr) 54px minmax(0,1fr);gap:12px;padding:8px 12px;border-bottom:0;}
 .fight-view .player-hud h2 {font-size:.85rem;margin:0 0 4px;line-height:1.2;}
 .fight-view .player-hud {display:grid;grid-template-columns:minmax(90px,.42fr) minmax(0,1fr);align-items:center;column-gap:8px;row-gap:3px;}

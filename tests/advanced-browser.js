@@ -26,7 +26,7 @@ try {
   assert(fs[1].lastHit?.damage===123.75,'Impacto sísmico');
   snapshot('Impacto sísmico · daño 123.75 · contacto al pisotón',fs);
   fs=pair();charge(fs);step(fs,[input({super:{pressed:true}}),input()]);
-  assert(fs[0].energy===0,'Consumo del super');
+  assert(fs[0].superMeter===0&&fs[0].energy===200,'Consumo del super');
   for(let i=0;i<80 && fs[1].state!=='falling';i++)step(fs);
   assert(fs[1].state==='falling' && fs[1].lastHit.damage===288.75,'Bebote imparable');
   for(let i=0;i<18;i++)step(fs);

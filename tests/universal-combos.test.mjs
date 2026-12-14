@@ -68,6 +68,26 @@ test('Felipe reserva el derribo rápido y puede elegir el especial sin doble bon
   assert.equal(s.a.energySpent,25);assert.equal(s.b.comboKnockdown,true);
 });
 
+test('una entrada inválida tras la patada activa de Felipe conserva el rápido ya conectado',()=>{
+  const {m,a,b}=setup('felipe');
+  a.energy=25;
+  const route=['punch','punch','kick'];
+  let sent=0;
+  for(let tick=0;tick<90&&!a.pendingComboFinish;tick++){
+    const ready=!sent||(a.state==='attack-recovery'&&a.combo?.confirmed);
+    m.update(dt,[input(ready?route[sent++]:null),input()]);
+  }
+  assert.ok(a.pendingComboFinish);
+  assert.equal(a.state,'attack-active');
+  m.update(dt,[input('punch'),input()]);
+  assert.equal(a.combo,null);
+  assert.equal(b.comboKnockdown,true);
+  for(let tick=0;tick<30;tick++)m.update(dt,[input(tick===4?'special':null),input()]);
+  assert.equal(a.energySpent,0);
+  assert.equal(a.completedCombos,1);
+  assert.ok(Math.abs(a.energyGained-(21+m.activeTime))<1e-8);
+});
+
 test('patada de rechazo: bloqueo, entrada durante stun, coste 15, daño 30 y derribo sin bonus',()=>{
   const {m,a,b}=setup('kevin');b.energy=15;b.setState('block-active');
   let blocked=false,kicked=false;
@@ -87,14 +107,17 @@ test('patada de rechazo: bloqueo, entrada durante stun, coste 15, daño 30 y der
 });
 
 test('rechazo requiere 15 y cobra al activar aunque falle',()=>{
-  const {m,a,b}=setup('kevin');b.setState('block-active');b.energy=14;
+  const {m,a,b}=setup('kevin');b.setState('block-active');b.energy=10;
   for(let tick=0;tick<30&&!b.defensiveWindow;tick++)
     m.update(dt,[input(tick===0?'punch':null),input(null,true)]);
   assert.ok(b.defensiveWindow>0);
+  for(let tick=0;tick<6;tick++)m.update(dt,[input(),input(null,true)]);
+  assert.equal(b.state,'block-active');
+  assert.ok(b.energy<15&&b.defensiveWindow>0);
   m.update(dt,[input(),input('kick',true)]);
   assert.notEqual(b.attackName,'defensiveKick');assert.equal(b.energySpent,0);
   b.energy=15;a.x=1000;
-  for(let tick=0;tick<30&&b.attackName!=='defensiveKick';tick++)m.update(dt,[input(),input(null,true)]);
+  m.update(dt,[input(),input('kick',true)]);
   assert.equal(b.attackName,'defensiveKick');assert.equal(b.energySpent,15);
   for(let tick=0;tick<30;tick++)m.update(dt,[input(),input()]);
   assert.equal(m.metrics.combos[1],0);assert.equal(a.comboKnockdown,false);

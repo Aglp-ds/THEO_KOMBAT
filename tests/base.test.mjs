@@ -19,9 +19,9 @@ test('recuperación limitada a 15 pasos y reanudación sin salto', () => {
   clock.reset(); clock.advance(120000); assert.equal(ticks, 15);
   clock.advance(120000 + 1000 / 60); assert.equal(ticks, 16);
 });
-function keyboard(target, type, code, repeat = false) {
+function keyboard(target, type, code, repeat = false, modifiers = {}) {
   const event = new Event(type, { cancelable: true });
-  Object.assign(event, { code, repeat }); target.dispatchEvent(event); return event;
+  Object.assign(event, { code, repeat, ...modifiers }); target.dispatchEvent(event); return event;
 }
 test('todos los controles, ambos jugadores, flancos, repetición y limpieza', () => {
   const target = new EventTarget(); const input = new Controls(target);
@@ -39,7 +39,19 @@ test('todos los controles, ambos jugadores, flancos, repetición y limpieza', ()
 });
 test('ignora entrada durante pausa', () => {
   const target = new EventTarget(); const input = new Controls(target, () => false);
-  keyboard(target, 'keydown', 'KeyF'); assert.equal(input.sample()[0].punch.pressed, false);
+  assert.equal(keyboard(target, 'keydown', 'KeyF').defaultPrevented, false);
+  assert.equal(input.sample()[0].punch.pressed, false);
+});
+test('los atajos quedan disponibles y un modificador al soltar no deja teclas activas', () => {
+  const target = new EventTarget(), input = new Controls(target);
+  for (const modifiers of [{ctrlKey:true}, {metaKey:true}, {altKey:true}]) {
+    assert.equal(keyboard(target, 'keydown', 'KeyF', false, modifiers).defaultPrevented, false);
+    assert.deepEqual(input.sample()[0].punch, {held:false, pressed:false});
+  }
+  keyboard(target, 'keydown', 'KeyD');
+  assert.equal(input.sample()[0].right.held, true);
+  keyboard(target, 'keyup', 'KeyD', false, {ctrlKey:true});
+  assert.equal(input.sample()[0].right.held, false);
 });
 test('cargador: éxito, error, dimensiones inválidas y timeout', async () => {
   class Good { naturalWidth = 1280; naturalHeight = 720; set src(value) { queueMicrotask(() => this.onload()); } }

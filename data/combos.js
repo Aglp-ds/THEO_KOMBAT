@@ -1,15 +1,17 @@
 // Prototype routes from the supplied document, not definitive character fichas.
+const universalRoutes=[
+  {id:'quick',moves:['punch','punch','kick']},
+  {id:'reach',moves:['kick','punch','kick']},
+];
+
 export const COMBOS=Object.freeze({
-  routes:{kevin:['punch','kick','special'],felipe:['punch','punch','kick','special']},
   offensive:{
     kevin:[
-      {id:'quick',moves:['punch','punch','kick']},
-      {id:'reach',moves:['kick','punch','kick']},
+      ...universalRoutes,
       {id:'impact',moves:['punch','kick','special']},
     ],
     felipe:[
-      {id:'quick',moves:['punch','punch','kick']},
-      {id:'reach',moves:['kick','punch','kick']},
+      ...universalRoutes,
       {id:'fury',moves:['punch','punch','kick','special']},
     ],
   },

@@ -1,4 +1,44 @@
-# Energía compartida — 9 de diciembre de 2026
+# Energía y super independientes — 14 de diciembre de 2026
+
+El prototipo de combate separa las dos barras. Ambas empiezan en cero, tienen
+capacidad 200 y ganan 1/s durante la simulación activa. La cuenta previa,
+la pausa de impacto, la pausa de usuario y el resultado congelan ambas.
+Los costes se pagan al comenzar aunque se falle o se interrumpa la acción.
+
+| Acción | Energía azul | Super dorado |
+|---|---:|---:|
+| Puño / patada directos | +3 / +5 | +6 |
+| Básico contra guardia | +1 | +2 |
+| Especial | −25 | +6 directo o +2 contra guardia |
+| Rechazo defensivo | −15 | 0 |
+| Super con la barra llena | 0 | −200 |
+| Recibir daño directo | +2 | +5 |
+| Bloqueo normal / perfecto | +3 / +8 | +4 |
+| Bonus de combo ofensivo | +10 | 0 |
+
+Cada ejecución premia una vez por objetivo, según el primer contacto. El super
+no se recarga con sus propios golpes. El rechazo no genera recompensas de
+contacto salvo los 8 de energía por defenderlo con un bloqueo perfecto.
+Los valores de `data/energy.js` son provisionales. Las fichas y PNG siguen intactos.
+
+### Comparación de ritmo
+
+En 100 duelos de CPU por variante, cambiando solo la carga por conectar y recibir
+golpe directo, se midió el número de rondas con al menos un super y con super
+de ambos personajes. Para repetir la medición activa utiliza `node tools/duels.mjs`.
+
+| Puntos al conectar / recibir | Alguno | Ambos |
+|---|---:|---:|
+| 4 / 3 | 58 | 12 |
+| 6 / 5 (actual) | 91 | 81 |
+| 8 / 7 | 98 | 95 |
+
+El ajuste intermedio dio 73 victorias a Kevin y 27 a Felipe. Hace falta probar
+con jugadores para valorar la dificultad y el ritmo. Las cifras dependen de la CPU.
+
+## Archivo histórico de la barra compartida — 9 de diciembre de 2026
+
+Las reglas y cifras siguientes describen la versión anterior.
 
 Fuente aplicada a petición del usuario: [documento original](Pendientes_sistema_de_energia.md).
 Se conserva una copia íntegra para distinguir diseño y estado de implementación.

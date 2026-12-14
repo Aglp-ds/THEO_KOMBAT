@@ -20,6 +20,19 @@ test('inicio y cuenta: vida completa, energía cero; no hay acciones, tiempo ni 
   run(m,1);assert.equal(m.phase,'active');assert.equal(m.remaining,99);assert.equal(m.message,'¡A PELEAR!');
   run(m,60);assert.ok(Math.abs(m.remaining-98)<1e-8);assert.ok(Math.abs(m.fighters[0].energy-1)<1e-8);
 });
+test('la cuenta cambia y suena cada 60 pasos, y el reloj no retrasa un paso los segundos enteros',()=>{
+  const m=new Match();m.start();
+  for(const value of [2,1]){
+    run(m,59);assert.equal(m.message,String(value+1));
+    run(m,1);assert.equal(m.message,String(value));
+    assert.deepEqual(m.events,[{type:'countdown',value}]);
+  }
+  run(m,60);assert.deepEqual(m.events,[{type:'fight'}]);
+  for(let second=1;second<=99;second++){
+    run(m,59);assert.equal(Math.ceil(m.remaining),100-second);
+    run(m,1);assert.equal(m.remaining,99-second);
+  }
+});
 test('tiempo exacto 99 s activos, sin KO; empate por igual porcentaje',()=>{
   const m=active();run(m,5939);assert.equal(m.phase,'active');run(m,1);
   assert.equal(m.phase,'finished');assert.deepEqual(m.result,{reason:'time',winner:null});

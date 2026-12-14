@@ -1,4 +1,7 @@
-# THEO KOMBAT
+# THEO KOMBAT · Archivo histórico de preproducción
+
+> Esta copia conserva el diseño inicial. Para ejecutar el juego y consultar las
+> reglas de energía y combate vigentes, usa el [README actual](README.md).
 
 Videojuego web de peleas 2D, uno contra uno, con personajes inspirados en personas reales. Cada luchador tiene una apariencia, personalidad, frases y habilidades propias.
 

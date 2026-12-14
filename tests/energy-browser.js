@@ -1,6 +1,6 @@
 import {Session} from '../js/session.js';
 import {createUI} from '../js/ui.js';
-import {gainEnergy} from '../js/energy.js';
+import {gainSuper} from '../js/energy.js';
 import {loadImage} from '../js/assets.js';
 import {SPRITES} from '../data/sprites.js';
 import {render} from '../js/renderer.js';
@@ -17,9 +17,9 @@ try {
   ticks(1500);assert(root.querySelector('#super-1').textContent==='ESPECIAL LISTO · 25','HUD disponibilidad especial');
   press('KeyR');ticks(1);assert(s.match.fighters[0].energy<1&&s.match.fighters[0].energySpent===25,'Coste del especial');
   ticks(100);assert(s.match.fighters[0].energySpent===25,'Fallo sin reembolso');
-  gainEnergy(s.match.fighters[0],200);ui.update(s.match,true);
+  gainSuper(s.match.fighters[0],200);ui.update(s.match,true);
   assert(root.querySelector('#super-1').textContent==='SUPER LISTO','HUD super');
-  press('KeyT');ticks(1);assert(s.match.fighters[0].energy===0&&s.match.fighters[0].energySpent===225,'Super vacía barra compartida');
+  press('KeyT');ticks(1);assert(s.match.fighters[0].superMeter===0&&s.match.fighters[0].energy>0&&s.match.fighters[0].energySpent===25,'Super solo vacía su barra');
   s.start();ui.update(s.match,true);assert(root.querySelector('#energy-1').value===0,'Revancha limpia');
   const stage=await loadImage('../assets/stages/technical-stage.svg'),images=new Map();
   await Promise.all(Object.values(SPRITES).flatMap(Object.values).map(async clip=>images.set(clip.path,await loadImage('../'+clip.path))));

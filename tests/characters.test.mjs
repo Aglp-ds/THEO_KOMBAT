@@ -3,11 +3,47 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { CHARACTERS, MOVEMENT as M } from '../data/characters.js';
 import { SPRITES } from '../data/sprites.js';
+import { MOVES } from '../data/combat.js';
 import { Fighter } from '../js/fighter.js';
 import { resolvePositions } from '../js/physics.js';
 import { animationFrame } from '../js/animations.js';
 import { FixedClock } from '../js/game.js';
 const actions = (right=false, jump=false, left=false) => ({right:{held:right},left:{held:left},jump:{pressed:jump}});
+
+test('puño, patada y rechazo recorren todas las poses y reservan el contacto para la fase activa',()=>{
+  for(const data of CHARACTERS)for(const name of ['punch','kick','defensiveKick']){
+    const fighter=new Fighter(data,400,1);
+    fighter.energy=200;
+    fighter.beginAttack(name);
+    const seen=[];
+    for(let tick=0;tick<120&&fighter.state.startsWith('attack-');tick++){
+      const {clip,frame}=animationFrame(fighter);
+      const index=clip.frames.indexOf(frame);
+      assert.equal(index===MOVES[data.id][name].activeFrame,fighter.state==='attack-active');
+      if(seen.at(-1)!==index)seen.push(index);
+      fighter.update(1/60,actions());
+    }
+    assert.deepEqual(seen,[0,1,2,3,4,5],data.id+' '+name);
+  }
+});
+
+test('los supers repiten solo las poses activas y completan la recuperación',()=>{
+  for(const data of CHARACTERS){
+    const fighter=new Fighter(data,400,1);
+    fighter.superMeter=200;
+    fighter.beginAttack('super');
+    const poses=new Set();
+    const firstRecovery=data.id==='felipe'?7:6;
+    for(let tick=0;tick<150&&fighter.state.startsWith('attack-');tick++){
+      const {clip,frame}=animationFrame(fighter);
+      const index=clip.frames.indexOf(frame);
+      assert.equal(index>=3&&index<firstRecovery,fighter.state==='attack-active');
+      poses.add(index);
+      fighter.update(1/60,actions());
+    }
+    assert.deepEqual([...poses],Array.from(SPRITES[data.id].super.frames.keys()));
+  }
+});
 
 test('movimiento y animación independientes del FPS; diferencias de ficha conservadas', () => {
   for (const data of CHARACTERS) for (const fps of [30,60,144]) {

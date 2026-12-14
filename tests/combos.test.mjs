@@ -18,9 +18,10 @@ function setup(id='kevin',facing=1,corner=false) {
   a.x=b.x-facing*124;a.facing=a.attackFacing=facing;b.facing=-facing;a.energy=25;
   return {m,index,a,b};
 }
+const exclusiveMoves=id=>COMBOS.offensive[id].find(route=>route.moves.at(-1)==='special').moves;
 function command(f,tick){
   if(tick===0)return 'punch';
-  if(f.combo?.confirmed&&!f.combo.completed&&f.state==='attack-recovery')return COMBOS.routes[f.data.id][f.combo.step+1];
+  if(f.combo?.confirmed&&!f.combo.completed&&f.state==='attack-recovery')return exclusiveMoves(f.data.id)[f.combo.step+1];
 }
 function complete(s,{blockFinal=false,missFinal=false}={}) {
   for(let tick=0;tick<240&&!s.a.completedCombos;tick++){
@@ -30,7 +31,7 @@ function complete(s,{blockFinal=false,missFinal=false}={}) {
       if(missFinal)s.b.x=s.a.x<640?1042:238;
     }
     const inputs=[input(),input()];inputs[s.index]=input(name?{[name]:{pressed:true}}:{});
-    if(blockFinal&&s.a.combo?.step===COMBOS.routes[s.a.data.id].length-1)inputs[1-s.index]=input({block:{held:true}});
+    if(blockFinal&&s.a.combo?.step===exclusiveMoves(s.a.data.id).length-1)inputs[1-s.index]=input({block:{held:true}});
     s.m.update(dt,inputs);
   }
   return s;
@@ -94,6 +95,24 @@ test('secuencia inválida, ventana expirada o daño recibido termina la cadena s
     if(scenario==='expire')for(let n=0;n<16;n++)s.a.update(dt,input());
     if(scenario==='damage')s.a.receiveHit(.15);
     assert.equal(s.a.combo,null);assert.equal(s.a.completedCombos,0);assert.equal(s.b.comboKnockdown,false);
+  }
+});
+test('una patada inválida tras el primer puño de Felipe corta la ruta incluso en fase activa',()=>{
+  for(const invalidTick of [7,10]){
+    const {m,a,b,index}=setup('felipe',-1);
+    const sequence={0:'punch',[invalidTick]:'kick',11:'punch',21:'kick'};
+    for(let tick=0;tick<75;tick++){
+      const name=sequence[tick];
+      if(tick===invalidTick){
+        assert.equal(a.combo.confirmed,true);
+        assert.equal(a.state,invalidTick===7?'attack-active':'attack-recovery');
+      }
+      m.update(dt,[input(),input(name?{[name]:{pressed:true}}:{})]);
+      if(tick===invalidTick)assert.equal(a.combo,null);
+    }
+    assert.deepEqual(m.metrics.moves[index],{punch:1});
+    assert.equal(a.completedCombos,0);
+    assert.equal(b.health,1467);
   }
 });
 test('sin 25 antes del especial no se anticipa bonus de la ruta exclusiva',()=>{
@@ -161,7 +180,7 @@ test('control de movimiento y salto disponible durante la protección posterior,
 });
 test('revancha limpia cadena, bonus, protección y expulsión; no hay ciclos de objetos',()=>{
   const s=new Session(new EventTarget());s.start();s.match.phase='active';
-  const a=s.match.fighters[0];a.combo={step:1,targetId:'felipe',confirmed:true,completed:false};
+  const a=s.match.fighters[0];a.beginAttack('punch');
   s.match.fighters[1].launchCombo('kevin',1);assert.doesNotThrow(()=>JSON.stringify(s.match));
   s.start();for(const f of s.match.fighters){assert.equal(f.combo,null);assert.equal(f.completedCombos,0);assert.equal(comboProtected(f),false);assert.equal(f.launchRemaining,0);}
 });
@@ -182,7 +201,7 @@ test('un impacto intermedio fallado no habilita el siguiente movimiento',()=>{
     for(let tick=0;tick<150;tick++){
       let name=command(s.a,tick);
       if(s.a.combo?.step===1&&!s.a.combo.confirmed){s.b.x=s.a.x<640?1042:238;missed=true;}
-      if(s.a.state==='attack-recovery'&&s.a.combo?.step===1)name=COMBOS.routes[id][2];
+      if(s.a.state==='attack-recovery'&&s.a.combo?.step===1)name=exclusiveMoves(id)[2];
       const inputs=[input(),input()];inputs[s.index]=input(name?{[name]:{pressed:true}}:{});s.m.update(dt,inputs);
     }
     assert.equal(missed,true);assert.equal(s.a.completedCombos,0);assert.equal(s.a.energySpent,0);assert.equal(s.b.comboKnockdown,false);
@@ -209,7 +228,7 @@ test('un finalizador letal entrega bonus una vez y resultado elimina protección
 });
 test('CPU usa solo la transición autorizada y no anticipa energía del bonus',()=>{
   const m=new Match();m.phase='active';const f=m.fighters[1];f.state='attack-recovery';f.stateTime=0;
-  f.attackName='kick';f.combo={step:2,targetId:'kevin',confirmed:true,completed:false};
+  f.attackName='kick';f.combo={step:2,targetId:'kevin',confirmed:true,completed:false,candidates:['quick','fury']};
   const cpu=new ComputerPlayer();cpu.random=()=>0;f.energy=24;
   assert.equal(cpu.sample(.3,m).special.pressed,false);
   f.energy=25;cpu.clear();assert.equal(cpu.sample(.3,m).special.pressed,true);

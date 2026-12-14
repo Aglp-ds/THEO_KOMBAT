@@ -6,14 +6,14 @@ export class Controls {
     this.pressed = new Set();
     this.codes = new Set(CONTROLS.flatMap(Object.values));
     target.addEventListener('keydown', (event) => {
-      if (!this.codes.has(event.code)) return;
+      if (!this.codes.has(event.code) || !enabled() || event.ctrlKey || event.metaKey || event.altKey) return;
       event.preventDefault();
-      if (!enabled() || event.repeat) return;
+      if (event.repeat) return;
       if (!this.held.has(event.code)) this.pressed.add(event.code);
       this.held.add(event.code);
     });
     target.addEventListener('keyup', (event) => {
-      if (this.codes.has(event.code)) event.preventDefault();
+      // Release even if a modifier was pressed after the gameplay key.
       this.held.delete(event.code);
     });
   }

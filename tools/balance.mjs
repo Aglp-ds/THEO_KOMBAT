@@ -6,7 +6,7 @@ import { FixedClock } from '../js/game.js';
 // No prediction, learning, adaptive opponent or runtime AI is added.
 export function schedule(profile,player,tick,seed,fighter=null) {
   const phase=(tick+seed*7+player*11)%90;
-  const charged=fighter&&fighter.energy>=fighter.data.stats.energy;
+  const charged=fighter&&fighter.superMeter>=fighter.data.stats.energy;
   const guard=profile==='guard'&&phase<35&&!charged;
   const retreat=profile==='spacing'&&(tick+seed*13)%150<25;
   const right=player===0?!retreat:retreat;

@@ -1,13 +1,24 @@
 import { SPRITES } from '../data/sprites.js';
 import { COMBAT, MOVES } from '../data/combat.js';
 import {COMBOS} from '../data/combos.js';
+import {DASH} from '../data/techniques.js';
+
+function timedFrame(clip, elapsed) {
+  if (elapsed === null) return clip.frames.at(-1);
+  let time = elapsed;
+  if (clip.loop) time %= clip.frames.reduce((sum, frame) => sum + frame.duration, 0);
+  for (const frame of clip.frames) {
+    if (time < frame.duration) return frame;
+    time -= frame.duration;
+  }
+  return clip.frames.at(-1);
+}
 
 export function animationFrame(fighter, resultTime = null) {
   const clips = SPRITES[fighter.data.id];
   if (fighter.state==='victory' || fighter.state==='defeat') {
     const clip=clips[fighter.state];
-    const index=resultTime===null?clip.frames.length-1:Math.min(clip.frames.length-1,Math.floor(resultTime/clip.frames[0].duration));
-    return {clip,frame:clip.frames[index]};
+    return {clip,frame:timedFrame(clip,resultTime)};
   }
   if (fighter.state==='draw') return {clip:clips.idle,frame:clips.idle.frames[0]};
   if (fighter.state==='falling' || fighter.state==='rising') {
@@ -16,20 +27,27 @@ export function animationFrame(fighter, resultTime = null) {
     return {clip,frame:clip.frames[Math.min(clip.frames.length-1,Math.floor(fighter.stateTime/duration*clip.frames.length))]};
   }
   if (fighter.state==='stunned') return {clip:clips.idle,frame:clips.idle.frames[0]};
+  if (fighter.state==='dash') {
+    const clip = clips.walk;
+    const progress = Math.min(1, fighter.stateTime / DASH.duration);
+    const step = Math.min(clip.frames.length - 1, Math.floor(progress * clip.frames.length));
+    return {clip,frame:clip.frames[fighter.dashDirection === fighter.facing ? step : clip.frames.length - 1 - step]};
+  }
   if (fighter.state.startsWith('attack-')) {
     const clip=clips[fighter.attackName==='defensiveKick'?'kick':fighter.attackName], move=MOVES[fighter.data.id][fighter.attackName];
-    if (['special','super'].includes(fighter.attackName)) {
-      let index;
-      if (fighter.state==='attack-startup') {
-        const count=fighter.attackName==='special'&&fighter.data.id==='kevin'?5:3;
-        index=Math.min(count-1,Math.floor(fighter.stateTime/move.startup*count));
-      } else if (fighter.state==='attack-active') {
-        index=fighter.attackName==='super'?3+Math.floor(fighter.stateTime/.1)%(fighter.data.id==='kevin'?3:4):move.activeFrame;
-      } else index=clip.frames.length-2+Math.min(1,Math.floor(fighter.stateTime/move.recovery*2));
-      return {clip,frame:clip.frames[index]};
+    // Supers cycle several contact poses. Other attacks hold one contact frame.
+    const first = clip.activeCycle?.first ?? move.activeFrame;
+    const count = clip.activeCycle?.count ?? 1;
+    let index = first;
+    if (fighter.state === 'attack-startup') {
+      index = Math.min(first - 1, Math.floor(fighter.stateTime / move.startup * first));
+    } else if (fighter.state === 'attack-recovery') {
+      const start = first + count;
+      const length = clip.frames.length - start;
+      index = start + Math.min(length - 1, Math.floor(fighter.stateTime / move.recovery * length));
+    } else if (clip.activeCycle) {
+      index += Math.floor(fighter.stateTime / clip.frames[first].duration) % count;
     }
-    const index=fighter.state==='attack-startup' ? Math.min(2,Math.floor(fighter.stateTime/move.startup*3)):
-      fighter.state==='attack-active' ? move.activeFrame : fighter.stateTime < move.recovery/2 ? 4 : 5;
     return {clip,frame:clip.frames[index]};
   }
   if (fighter.state.startsWith('block-')) {
@@ -48,11 +66,5 @@ export function animationFrame(fighter, resultTime = null) {
     return { clip: clips.jump, frame: clips.jump.frames[progress < .25 ? 2 : progress < .65 ? 3 : 4] };
   }
   const clip = clips[fighter.state];
-  const duration = clip.frames.reduce((sum, frame) => sum + frame.duration, 0);
-  let time = fighter.animationTime % duration;
-  for (const frame of clip.frames) {
-    if (time < frame.duration) return { clip, frame };
-    time -= frame.duration;
-  }
-  return { clip, frame: clip.frames.at(-1) };
+  return { clip, frame: timedFrame(clip, fighter.animationTime) };
 }
